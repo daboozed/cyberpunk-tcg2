@@ -1,0 +1,30 @@
+name: AI audit benchmark
+on:
+  push:
+    branches: ["ai-audit/**"]
+    paths:
+      - "src/cptcg/agents/**"
+      - "src/cptcg/learn/**"
+      - "src/cptcg/core/**"
+      - "data/decks/**"
+      - "data/arena/**"
+      - "tools/arena.py"
+      - ".github/workflows/ai-benchmark.yml"
+  workflow_dispatch:
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest numpy
+      - name: Balanced baseline (heuristic vs random)
+        run: python tools/arena.py a-vs-b heuristic random -n 48 --decks 4 --no-sprt --no-docs --out out/audit
+      - name: Frozen panel evaluation (heuristic)
+        run: python tools/arena.py panel heuristic --no-docs --out out/audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-audit-benchmark
+          path: out/audit/*.json
