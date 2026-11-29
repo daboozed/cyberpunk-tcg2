@@ -6,7 +6,7 @@ Audit branch: `ai-audit/automation-bootstrap`
 
 - Initial test workflow `46312076818` on commit `c5ce8bd1aec493366e46d412c663f12688da5e4a`: **success** — pytest, golden-game reproducibility, and 40-game fuzz/invariant run passed.
 - Expanded benchmark workflow `46312802457` on commit `1503296f602d4d24591e18b5762c9ac703f71e33`: **success**. All nine benchmark JSON files were uploaded in artifact `ai-audit-benchmark` (artifact ID `15331829464`).
-- The test workflow `46312802466` was initially cancelled during dependency installation by concurrency; it was rerun. At the time of this report update, the rerun had completed installation and was still executing pytest; golden-game and fuzz steps were pending. This is not recorded as a pass until it completes.
+- Test workflow `46312802466`: the initial attempt was cancelled during dependency installation by concurrency. The rerun installed dependencies and started pytest, but was subsequently cancelled when the audit-document push superseded it under the workflow's `cancel-in-progress` branch concurrency setting. Golden-game and fuzz steps did not run; no test failure was reported, but this is **not a pass**. The last verified test-suite pass remains `46312076818` on the earlier commit `c5ce8bd1aec493366e46d412c663f12688da5e4a`. The GitHub connector did not expose a run ID for any later push-triggered test run.
 
 ## Balanced baseline: heuristic vs random
 
