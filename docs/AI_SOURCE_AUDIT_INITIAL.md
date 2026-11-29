@@ -1,47 +1,96 @@
-# AI Source Audit — Initial measured baseline
+# AI Source Audit — measured baseline and expanded comparison
 
 Audit branch: `ai-audit/automation-bootstrap`
 
 ## Verified CI
 
-Commit `c5ce8bd1aec493366e46d412c663f12688da5e4a`:
-- Test workflow `46312076818`: **success** — pytest, golden-game reproducibility, and 40-game fuzz/invariant run all passed.
-- Benchmark workflow `46312076908`: **success** — benchmark commands completed and JSON artifact uploaded.
+- Initial test workflow `46312076818` on commit `c5ce8bd1aec493366e46d412c663f12688da5e4a`: **success** — pytest, golden-game reproducibility, and 40-game fuzz/invariant run passed.
+- Expanded benchmark workflow `46312802457` on commit `1503296f602d4d24591e18b5762c9ac703f71e33`: **success**. All nine benchmark JSON files were uploaded in artifact `ai-audit-benchmark` (artifact ID `15331829464`).
+- The test workflow `46312802466` was initially cancelled during dependency installation by concurrency; it was rerun. At the time of this report update, the rerun had completed installation and was still executing pytest; golden-game and fuzz steps were pending. This is not recorded as a pass until it completes.
 
-## Baseline measurements
+## Balanced baseline: heuristic vs random
 
-### Heuristic vs random (48 games; 4 sampled deck pairings; mirrored seats and swapped decks)
+48 games across four sampled deck pairings, with mirrored seats and swapped deck assignments:
 
-- Heuristic: **91.7%** (48 games), 95% Wilson interval 80.4–96.7%.
-- Random: 8.3%.
-- Average game length: 11.6 turns.
-- 46 games ended at seven Gigs, 2 at overtime.
+- Heuristic: **44/48 (91.7%)**, 95% Wilson interval 80.4–96.7%.
+- Random: 4/48 (8.3%).
+- Average game length: 11.6 turns; 46 ended at seven Gigs and 2 at overtime.
 - Pairings: built vs built-b 100%; built vs explorer 75%; Sample Gangers vs random 91.7%; random vs random-b 100%.
-- This sample is small and conditional on four sampled pairings; the run's between-pairing interval was 72.9–100%, and is the more relevant uncertainty for agent strength.
+- The between-pairing interval was 72.9–100%; this is the more relevant uncertainty because the sample covers only four pairings.
 
-### Frozen panel (6 fixed deck pairings, 60 games each, 360 total)
+## Frozen-panel comparison
 
-- Random legal-play baseline: 93.6% vs the frozen panel.
-- Heuristic: **50.0% vs itself**, as expected for self-play.
-- Panel digest: `a1832d477c27193f`; deck digest `1b1799dbc029a6b7`.
+Protocol: six fixed deck pairings, 60 games per pairing (15 seeds, each mirrored across seats and deck assignments), 360 games per comparison. All candidates use the same frozen panel and deck digests: panel `a1832d477c27193f`, decks `1b1799dbc029a6b7`. These are conditional results on this fixed panel, not general tournament-strength estimates.
 
-The random-agent panel score is a warning that the frozen panel contains matchup/deck configurations where the random legal-play agent is very strong (and the panel result is not evidence that random is generally stronger). This deserves investigation by inspecting panel decklists and game-ending patterns.
+| Agent | vs random legal-play | vs frozen heuristic |
+|---|---:|---:|
+| Heuristic | 337/360 (93.6%) | 180/360 (50.0%, self-play) |
+| Neural | 348/360 (96.7%) | 298/360 (82.8%) |
+| ISMCTS:32 | 354/360 (98.3%) | 305/360 (84.7%) |
+| Plan:32 | 354/360 (98.3%) | 303/360 (84.2%) |
 
-## Source-confirmed agent architecture findings
+Against the heuristic, the 95% Wilson intervals and per-pairing cluster intervals were:
 
-- `heuristic`: greedy clone-preview, manual evaluation, default policy for assumed rival reactions; no multi-turn strategic search.
-- `neural`: same preview/action framework, replacing the manual evaluator with fitted value scoring.
-- `ismcts`: hidden-information determinization plus information-set MCTS.
-- `plan`: bounded whole-turn plan search, with random whole-plan fallback when the exhaustive budget is exhausted.
-- These structural distinctions need matched benchmark comparisons before a performance ranking can be claimed.
+| Agent | Wilson interval | Pair-cluster interval |
+|---|---:|---:|
+| Neural | 78.5–86.3% | 77.6–87.9% |
+| ISMCTS:32 | 80.6–88.1% | 80.8–88.6% |
+| Plan:32 | 80.0–87.6% | 77.2–91.1% |
 
-## Next measurement run
+Interpretation:
 
-Expanded CI benchmark (triggered by subsequent commit) evaluates:
-- Frozen panel: heuristic, neural, ISMCTS budget 32, plan budget 32.
-- Delayed-reward suite: heuristic, neural, ISMCTS 32, plan 32.
-- Balanced heuristic vs random baseline.
+- All three search/value variants beat the frozen one-ply heuristic decisively on this fixed panel, at roughly 83–85% of games.
+- The small differences between neural, ISMCTS, and plan are **not established as a ranking**: their intervals overlap and this was not a direct candidate-v-candidate experiment.
+- Scores against random are near ceiling and do not discriminate well among these agents.
+- The fixed panel has only six pairings, including random deck configurations. Treat these as a comparison against the specific frozen baseline and panel, not a tournament prediction.
 
-## Audit limits
+## Delayed-reward suite
 
-This is not yet a complete audit of tournament-strength behavior. The next phase is matched comparisons, delayed-reward results, and behavior/replay analysis. No gameplay logic was changed in this audit branch.
+The frozen suite contains 132 positions (109 horizon-1 and 23 horizon-2), 16 trials per position for each agent (2,112 trials per agent). Position sources: 93 proposed, 15 proposed card-semantics, 12 proposed dice-family, 11 hand-built, and 1 position mined from heuristic self-play.
+
+The suite was deliberately selected against the frozen heuristic, which therefore scores zero on these seeds by construction. A win is confirmed by playing the chosen turn and the opponent's full reply using the frozen heuristic. This is a targeted test of delayed tactical rewards, not a representative game win-rate sample.
+
+| Agent | Trial wins | Trial win rate | Fully solved positions* |
+|---|---:|---:|---:|
+| Heuristic | 0/2,112 | 0.0% | 0/132 |
+| Neural | 488/2,112 | 23.1% | 28/132 |
+| ISMCTS:32 | 566/2,112 | 26.8% | 30/132 |
+| Plan:32 | 1,303/2,112 | 61.7% | 62/132 |
+| Uniform random floor | 160/2,112 | 7.6% | — |
+
+`Fully solved` means the agent won all 16 trials for that position.
+
+Horizon split (trial wins and fully solved positions):
+
+| Agent | Horizon 1 (109 positions) | Horizon 2 (23 positions) |
+|---|---:|---:|
+| Heuristic | 0/1,744 (0%; 0 solved) | 0/368 (0%; 0 solved) |
+| Neural | 376/1,744 (21.6%; 21 solved) | 112/368 (30.4%; 7 solved) |
+| ISMCTS:32 | 432/1,744 (24.8%; 23 solved) | 134/368 (36.4%; 7 solved) |
+| Plan:32 | 1,082/1,744 (62.0%; 52 solved) | 221/368 (60.1%; 10 solved) |
+| Random floor | 120/1,744 (6.9%) | 40/368 (10.9%) |
+
+Interpretation:
+
+- **Plan:32 is the clear leader on this targeted suite**, winning 61.7% of trials and fully solving 62 positions. Neural and ISMCTS are much better than the heuristic baseline but substantially behind plan search here.
+- The result aligns with the architecture: plan search evaluates complete-turn sequences at turn boundaries, while the one-ply heuristic/neural evaluator and ISMCTS are more vulnerable to setup moves whose payoff appears later in the turn. This is evidence for the whole-turn search approach on these cases, not proof that it is universally stronger.
+- Plan:32 is not perfect: it fails 70 positions to the 16/16 definition, and still loses or fails many individual trials. The unsolved cases are the next diagnostic target.
+
+## Source-confirmed architecture
+
+- `heuristic`: greedy clone-preview with handcrafted evaluation and default assumptions for rival reactions; no multi-turn strategic search.
+- `neural`: inherits the same preview/action framework, replacing manual weights with fitted value scoring.
+- `ismcts`: hidden-information determinization plus information-set MCTS, using the value model at sampled leaves.
+- `plan`: bounded whole-turn plan search. It exhaustively explores own-turn branches until budget limits, then samples complete plans as fallback; the budget-32 delayed-suite result is substantially stronger than the other tested variants in this suite.
+
+## Conclusions and next work
+
+This audit has verified that the current search variants substantially outperform the frozen one-ply heuristic on the fixed panel, and that complete-turn plan search is especially effective on the deliberately delayed-reward suite. No gameplay logic was changed during this audit.
+
+Next experiments should:
+1. Run direct, paired candidate-v-candidate comparisons across a larger held-out panel rather than infer an ordering from overlapping intervals against one baseline.
+2. Replay and categorize the 70 plan:32 unsolved positions, especially the 23 horizon-2 positions and multi-step setup/race/defense cases.
+3. Measure generalization on deck pairings not used by the frozen panel, and report seat, deck, and matchup effects.
+4. Only then consider evidence-backed gameplay-agent changes, followed by matched retests and CI.
+
+These results are **not** a claim of tournament or national-level strength. The benchmark is a controlled diagnostic, with fixed-panel and suite-selection limitations documented above.
