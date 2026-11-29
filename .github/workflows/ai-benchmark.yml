@@ -22,8 +22,20 @@ jobs:
       - run: pip install pytest numpy
       - name: Balanced baseline (heuristic vs random)
         run: python tools/arena.py a-vs-b heuristic random -n 48 --decks 4 --no-sprt --no-docs --out out/audit
-      - name: Frozen panel evaluation (heuristic)
+      - name: Frozen panel heuristic
         run: python tools/arena.py panel heuristic --no-docs --out out/audit
+      - name: Frozen panel neural
+        run: python tools/arena.py panel neural --no-docs --out out/audit
+      - name: Frozen panel ISMCTS 32
+        run: python tools/arena.py panel ismcts:32 --no-docs --out out/audit
+      - name: Frozen panel plan 32
+        run: python tools/arena.py panel plan:32 --no-docs --out out/audit
+      - name: Delayed reward suite comparisons
+        run: |
+          python tools/arena.py delayed heuristic --no-docs --out out/audit
+          python tools/arena.py delayed neural --no-docs --out out/audit
+          python tools/arena.py delayed ismcts:32 --no-docs --out out/audit
+          python tools/arena.py delayed plan:32 --no-docs --out out/audit
       - uses: actions/upload-artifact@v4
         with:
           name: ai-audit-benchmark
