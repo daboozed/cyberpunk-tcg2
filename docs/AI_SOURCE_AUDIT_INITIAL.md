@@ -123,4 +123,17 @@ The audit branch now exposes `super` as a registered `IsmctsAgent` subclass. Its
 
 CI run **46344510029** on `ba9304632fb051cfda24ace18c979016bc819a78` passed all three gates: pytest, golden-game reproducibility, and the 40-game whole-pool fuzz/invariant run. This verifies registration/configuration plumbing and branch health, **not Super's playing strength**. The benchmark workflow does not yet include `super`, and no matched win-rate or delayed-suite result for Super is claimed here.
 
-The candidate-width experiment run **46331574013** has completed its frozen panel runs and the matched `plan-wide:32` versus `plan:32` comparison, but remains in the delayed-reward-suite step; the artifact is not available until upload. Its result is therefore still pending and is not used to accept or reject the 16-candidate variant.
+### Completed candidate-width experiment (run 46331574013; commit 061eb91)
+
+The 16-candidate shortlist (`plan-wide:32`) completed the frozen panel, the matched 360-game head-to-head, and the full delayed suite. Artifact `ai-audit-benchmark` (15344832641) was downloaded and inspected.
+
+- Frozen-panel score against the random comparator: Plan:32 **354/360 (98.3%)**; Plan-wide:32 **354/360 (98.3%)**. These are near-ceiling controls, not discriminating evidence.
+- Direct matched `plan-wide:32` vs `plan:32`: **177/360 (49.2%)**, 25 discordant paired games, 11 paired wins, verdict `off`; Wilson interval 44.0–54.3% and deck-pair cluster interval 46.3–52.0%. No general-panel advantage is established.
+- Delayed suite: Plan:32 **1,303/2,112 (61.7%)**, 62/132 fully solved; Plan-wide:32 **1,343/2,112 (63.6%)**, also 62/132 fully solved. The wide shortlist gains 40 trial wins (1.9 percentage points) but does not add a fully solved position.
+- A paired seed-by-position analysis found 43 wide wins versus 3 narrow wins across 2,112 matched trials (46 discordant trials), and 14 of the 16 positions with any changed outcomes had positive net change while 2 had negative net change (cluster-level sign test over these changed positions: two-sided p=0.0042). This is evidence of a targeted-suite improvement, but the suite is selected and not representative of general play.
+- Runtime for the frozen-panel run increased from 657.6 seconds (Plan:32) to 894.6 seconds (Plan-wide:32), approximately 36% for this workload. The wider shortlist is therefore retained as an experimental option, not adopted as the default.
+
+### Latest branch CI and pending lookahead experiment
+
+- Test workflow **46352787183** on branch head `97f20ede2120b31602c89fd21f01fdf361510bd5` passed pytest, golden-game reproducibility, and the 40-game fuzz/invariant run.
+- The isolated PlanDeep benchmark **46352787235** on the same branch head is still running. Its frozen-panel, matched PlanDeep:32 vs Plan:32, and delayed-suite results are not yet verified; no conclusions or gameplay changes are based on it.
