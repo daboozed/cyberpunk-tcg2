@@ -137,3 +137,16 @@ The 16-candidate shortlist (`plan-wide:32`) completed the frozen panel, the matc
 
 - Test workflow **46352787183** on branch head `97f20ede2120b31602c89fd21f01fdf361510bd5` passed pytest, golden-game reproducibility, and the 40-game fuzz/invariant run.
 - The isolated PlanDeep benchmark **46352787235** on the same branch head is still running. Its frozen-panel, matched PlanDeep:32 vs Plan:32, and delayed-suite results are not yet verified; no conclusions or gameplay changes are based on it.
+
+
+### Super:32 measured audit (run 46356032716; branch head 2ba1b149)
+
+Artifact `ai-audit-super` (15349417304) was downloaded and its JSON inspected. These measurements explicitly use `super:32` — **32 iterations**, not the registered Super default of 384. They therefore test the root-guidance mechanism at a constrained budget, not the full interactive configuration.
+
+- Frozen panel: Super:32 beat the frozen heuristic **307/360 (85.3%)**, Wilson 81.2–88.6%, across the same six deck pairings. The comparable prior ISMCTS:32 panel score was 305/360 (84.7%); that small difference is not evidence of a strength gain. Against the random legal-play control, Super:32 scored **352/360 (97.8%)**, which is near ceiling and not discriminating.
+- Direct matched comparison: **Super:32 vs ISMCTS:32 was 184/360 (51.1%)**; 38 paired seeds were discordant and Super won 21 of those (55.3%). Wilson interval 46.0–56.2%, deck-pair cluster interval 47.9–54.4%. This is inconclusive; the root guidance did not establish a measurable advantage at 32 iterations.
+- Delayed suite: Super:32 won **651/2,112 (30.8%)** and fully solved **30/132** positions. Horizon 1: 470/1,744 (27.0%), 22 solved; horizon 2: 181/368 (49.2%), 8 solved. By contrast, Plan:32's previously verified score is 1,303/2,112 (61.7%), 62/132 solved (52 horizon-1 and 10 horizon-2).
+
+Interpretation: root-prior guidance is registered and active, but these budget-32 measurements do **not** demonstrate that Super:32 improves on ISMCTS:32 or that it recovers the delayed-reward performance of full-turn Plan:32. The result is not a reason to increase root plan mass or to promote Super as the audit's strongest agent. A full-budget Super:384 matched experiment is still needed before judging its interactive configuration; the delayed suite remains a selected, frozen-policy diagnostic.
+
+No gameplay change was accepted from this result.
