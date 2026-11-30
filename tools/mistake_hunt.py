@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 from cptcg.cards.registry import load_default
-from cptcg.core.actions import Choice
 from cptcg.core.engine import legal_actions
 from cptcg.sim.record import Replay
 
@@ -37,8 +36,8 @@ def export_replay(path: Path) -> list[dict[str, Any]]:
     for step_no, (state, chosen_idx) in enumerate(replay.steps(reg)):
         if chosen_idx is None:
             break
-        choice = legal_actions(state)
-        options = getattr(choice, "options", ())
+        choice = state.pending
+        options = legal_actions(state)
         if chosen_idx < 0 or chosen_idx >= len(options):
             raise ValueError(f"{path}: step {step_no}: action index {chosen_idx} outside {len(options)} options")
         rows.append({
