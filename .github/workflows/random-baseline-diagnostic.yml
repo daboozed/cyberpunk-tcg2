@@ -1,0 +1,26 @@
+name: Random baseline diagnostic
+on:
+  push:
+    branches: ["ai-audit/**"]
+    paths:
+      - "tools/random_baseline_plugin.py"
+      - "tools/random_baseline_diagnostic.py"
+      - ".github/workflows/random-baseline-diagnostic.yml"
+  workflow_dispatch:
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest numpy
+      - name: Frozen panel heuristic vs uniform random
+        run: python tools/random_baseline_diagnostic.py
+        env:
+          CPTCG_AGENT_PLUGINS: random_baseline_plugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: random-baseline-diagnostic
+          path: out/random-baseline/*.json
