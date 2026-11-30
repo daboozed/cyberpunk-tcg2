@@ -98,3 +98,13 @@ def test_the_budget_dial_means_what_it_means_everywhere_else(pool):
     ``iterations`` alone, and an agent that ignored it would run there at full cost."""
     assert make_agent("plan:8", 1).iterations == 8
     assert make_agent("plan", 1).iterations == make_agent("plan", 1).__class__.iterations
+
+
+
+def test_plan_wide_exposes_a_doubled_shortlist_and_respects_budget():
+    """The experimental agent is a controlled candidate-width variant, not a new rules engine."""
+    narrow = make_agent("plan:32", 1)
+    wide = make_agent("plan-wide:32", 1)
+    assert narrow.candidates == 8
+    assert wide.candidates == 16
+    assert wide.iterations == 32

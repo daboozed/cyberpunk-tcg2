@@ -477,3 +477,11 @@ class PlanDeep(PlanAgent):
 
     name = "plan-deep"
     lookahead = 2
+
+
+@register
+class PlanWide(PlanAgent):
+    """Experimental 16-candidate shortlist, with every other plan setting unchanged."""
+
+    name = "plan-wide"
+    candidates = 16

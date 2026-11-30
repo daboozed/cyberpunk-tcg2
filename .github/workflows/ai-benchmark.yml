@@ -30,12 +30,17 @@ jobs:
         run: python tools/arena.py panel ismcts:32 --no-docs --out out/audit
       - name: Frozen panel plan 32
         run: python tools/arena.py panel plan:32 --no-docs --out out/audit
+      - name: Frozen panel plan-wide 32
+        run: python tools/arena.py panel plan-wide:32 --no-docs --out out/audit
+      - name: Matched candidate-width comparison
+        run: python tools/arena.py a-vs-b plan-wide:32 plan:32 -n 360 --decks 6 --no-sprt --no-docs --out out/audit
       - name: Delayed reward suite comparisons
         run: |
           python tools/arena.py delayed heuristic --no-docs --out out/audit
           python tools/arena.py delayed neural --no-docs --out out/audit
           python tools/arena.py delayed ismcts:32 --no-docs --out out/audit
           python tools/arena.py delayed plan:32 --no-docs --out out/audit
+          python tools/arena.py delayed plan-wide:32 --no-docs --out out/audit
       - uses: actions/upload-artifact@v4
         with:
           name: ai-audit-benchmark
