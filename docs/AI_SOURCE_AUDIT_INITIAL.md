@@ -94,3 +94,22 @@ Next experiments should:
 4. Only then consider evidence-backed gameplay-agent changes, followed by matched retests and CI.
 
 These results are **not** a claim of tournament or national-level strength. The benchmark is a controlled diagnostic, with fixed-panel and suite-selection limitations documented above.
+
+
+## Follow-up diagnostic (branch head 061eb91; benchmark still running)
+
+### The apparent frozen-panel random anomaly
+
+The 93.6% frozen-panel heuristic score against the `random` policy is not evidence of a benchmark defect by itself. It is 337/360 wins (95% Wilson 90.6–95.7%; six pairing rates 90.0–98.3%). The smaller balanced baseline was 44/48 (91.7%, Wilson 80.4–96.7%); these intervals overlap, so the difference is compatible with sampling variation. The fixed panel's random deck labels refer to stored decklists, not to the opponent policy.
+
+Source inspection confirms `RandomAgent` is not fully uniform: when a MAIN menu has `EndTurn` as its first option and more than one option, it avoids ending the turn 90% of the time and chooses among the other options. Otherwise it chooses uniformly. The panel result is therefore against a random-action policy with an action-seeking bias, not against uniform choice across every legal action. No evidence of a scoring or seat-mirroring bug was found in the JSON or logs. The result should be labelled more precisely and, if we need to quantify this bias, compared against a separate truly-uniform control; no shipping policy was altered in this diagnostic.
+
+### Plan:32 failure distribution
+
+The delayed suite remains a selected diagnostic (not a game-level win-rate estimate). Plan:32 won 1,303/2,112 trials (61.7%) and fully solved 62/132 positions (16/16 trials each). Thirty positions yielded zero wins; forty were partial; 62 were fully solved. By horizon, it won 1,082/1,744 (62.0%) on horizon 1 and 221/368 (60.1%) on horizon 2, fully solving 52/109 and 10/23 respectively.
+
+The weakest families by trial win rate were gig-shaping (34/144, 23.6%; 1/9 fully solved) and play-around (63/192, 32.8%; 1/12 fully solved). Stronger families included sell-to-afford (187/224, 83.5%; 9/14 solved), race (144/192, 75.0%; 9/12), removal-first (107/144, 74.3%; 4/9), and dice (135/192, 70.3%; 8/12). These family sizes are uneven and not independent samples; use them to prioritize replay review, not to rank deck archetypes.
+
+### Controlled candidate-width experiment in progress
+
+Commit `061eb91857c7a42304bf1252fffc898635a56f45` adds `plan-wide:32`, a 16-plan shortlist instead of the standard 8, with other PlanAgent settings held constant, plus a 360-game matched `plan-wide:32` vs `plan:32` comparison and the additional delayed suite row. This is a tuning experiment only; it is not accepted as an improvement before the run completes and its matched results are reviewed. Tests workflow `46331574064` on this commit passed pytest, golden-game reproducibility, and the 40-game fuzz/invariant run. Benchmark workflow `46331574013` is still in progress; its results are not yet verified.
