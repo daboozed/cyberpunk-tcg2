@@ -183,3 +183,24 @@ The largest measured gaps are race, dice manipulation, defence/reactive play, an
 Added `tools/audit_compare_delayed.py` and `tests/test_audit_compare_delayed.py`. The tool aligns position IDs and seeds, rejects mismatched artifacts, and reports paired outcome counts, exact two-sided paired-binomial p-values, family and horizon summaries, and per-position solved counts. It is analysis tooling only; no game or agent behaviour was changed by this addition.
 
 The tool was exercised against the downloaded PlanDeep and Plan:32 artifacts, yielding the paired counts above. Its three unit tests cover paired counts, exact-test edge cases, family/horizon grouping, and mismatch rejection. CI verification for the tool and this documentation update is pending.
+
+
+### Candidate-width experiment: paired family detail and branch health (verified 2026-11-30)
+
+A further extraction of the downloaded Plan-wide:32 and Plan:32 delayed artifacts (run 46331574013, artifact 15344832641) confirms the aggregate paired result and highlights where the extra shortlist changed outcomes. Across the 2,112 matched position/seed trials, Plan-wide had 43 wins where Plan:32 lost and Plan:32 had 3 where Plan-wide lost; the 40-trial net is not a general-game result.
+
+| Suite family | Plan-wide:32 wins | Plan:32 wins | Wide-only | Plan-only |
+|---|---:|---:|---:|---:|
+| Gig-shaping | 34/144 | 34/144 | 1 | 1 |
+| Play-around | 72/192 | 63/192 | 9 | 0 |
+| Race | 160/192 | 144/192 | 16 | 0 |
+| Defence | 132/208 | 124/208 | 8 | 0 |
+| Dice | 134/192 | 135/192 | 1 | 2 |
+| Sell-to-afford | 188/224 | 187/224 | 1 | 0 |
+| Legend-call | 97/176 | 97/176 | 0 | 0 |
+
+The additional candidates mainly improve this selected suite's race, play-around, and defence cases; they do not add any 16/16 fully solved positions (62 vs 62), and the matched frozen-panel result remains inconclusive at 49.2%. The variant remains an experimental option rather than the default. The larger shortlist costs roughly 36% more time on the measured frozen-panel workload.
+
+Test workflow **46366583527** on commit `62028e19a2df997237f57035c38333fe31a3cd7d` passed pytest, golden-game reproducibility, and the 40-game whole-pool fuzz/invariant test.
+
+The isolated Super:128 workflow **46366583523** on the same commit has completed its frozen-panel and matched `super:128` vs `ismcts:128` stages successfully; its delayed-reward suite is still running. No Super:128 result or artifact is claimed until that final stage and artifact upload complete. The benchmark run is longer than this documentation update, and its comparison remains experimental; no change to the default agent is justified yet.
