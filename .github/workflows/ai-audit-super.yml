@@ -1,0 +1,35 @@
+name: AI audit — Super root-guidance experiment
+on:
+  push:
+    branches: ["ai-audit/**"]
+    paths:
+      - "src/cptcg/agents/super.py"
+      - "src/cptcg/agents/search/ismcts.py"
+      - "src/cptcg/agents/search/plan.py"
+      - "tools/arena.py"
+      - ".github/workflows/ai-audit-super.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest numpy
+      - name: Frozen panel Super:32
+        run: python tools/arena.py panel super:32 --no-docs --out out/audit
+      - name: Matched root-guidance comparison (360 games)
+        run: python tools/arena.py a-vs-b super:32 ismcts:32 -n 360 --decks 6 --no-sprt --no-docs --out out/audit
+      - name: Delayed-reward suite Super:32
+        run: python tools/arena.py delayed super:32 --no-docs --out out/audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-audit-super
+          path: out/audit/*.json
+          if-no-files-found: warn
