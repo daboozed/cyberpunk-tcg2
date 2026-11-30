@@ -34,7 +34,7 @@ def main() -> None:
     out = ROOT / "out" / "random-baseline"
     out.mkdir(parents=True, exist_ok=True)
     (out / "heuristic_vs_random-unbiased.json").write_text(
-        json.dumps(data, indent=2) + "\\n", encoding="utf-8")
+        json.dumps(data, indent=2) + "\n", encoding="utf-8")
     note = ("Exact frozen-panel decklists and protocol; comparator is uniform over every legal "
             "option, including EndTurn. The shipping random agent is unchanged.")
     print(render_head_to_head(result, note=note))
