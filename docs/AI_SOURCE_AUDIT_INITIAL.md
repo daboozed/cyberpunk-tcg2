@@ -203,4 +203,25 @@ The additional candidates mainly improve this selected suite's race, play-around
 
 Test workflow **46366583527** on commit `62028e19a2df997237f57035c38333fe31a3cd7d` passed pytest, golden-game reproducibility, and the 40-game whole-pool fuzz/invariant test.
 
-The isolated Super:128 workflow **46366583523** on the same commit has completed its frozen-panel and matched `super:128` vs `ismcts:128` stages successfully; its delayed-reward suite is still running. No Super:128 result or artifact is claimed until that final stage and artifact upload complete. The benchmark run is longer than this documentation update, and its comparison remains experimental; no change to the default agent is justified yet.
+
+
+## Audit closure: Super:128 completed and promotion decision (2026-11-30)
+
+The isolated Super:128 workflow **46366583523** (commit `62028e19a2df997237f57035c38333fe31a3cd7d`) completed all stages successfully and uploaded artifact `ai-audit-super128` (ID `15358601759`). The JSON files were downloaded and inspected.
+
+- Frozen panel: Super:128 beat the frozen heuristic **315/360 (87.5%)** and the random legal-play policy **353/360 (98.1%)**. The random comparison is near ceiling and not discriminating.
+- Matched general-panel comparison: Super:128 vs ISMCTS:128 **191/360 (53.1%)**, with **21 vs 10** wins among 31 discordant paired seeds. The two-sided paired exact test is **p=0.071**; the Wilson interval for the overall game rate is approximately 47.9–58.2%. This does not establish superiority.
+- Delayed suite: Super:128 won **708/2,112 (33.5%)** and fully solved **34/132** positions. Horizon 1: **540/1,744 (31.0%)**; horizon 2: **168/368 (45.7%)**. Its weakest large families remain play-around (**18/192, 9.4%**), dice (**44/192, 22.9%**), race (**58/192, 30.2%**), and defend (**53/208, 25.5%**); it also struggled with gig-shaping (**23/144, 16.0%**).
+- Paired Super:128 vs Super:32 delayed results: both won 594 trials, Super:128-only 114, Super:32-only 57, neither 1,347. At the position level, Super:128 had more wins on 17 positions, Super:32 on 9, and 106 tied (two-sided exact sign test **p=0.169**). Raising the iteration budget helps the raw trial total but has not demonstrated a position-level improvement.
+- Paired Super:128 vs Plan:32 delayed results: both won 637 trials, Super:128-only 71, Plan:32-only **666**, neither 738. At the position level, Super:128 had more wins on 13 positions, Plan:32 on **67**, and 52 tied (two-sided exact sign test **p=6.4e-10**). The selected suite strongly favors whole-turn plan search over root-guided MCTS, while remaining a targeted diagnostic rather than a general win-rate.
+
+### Final interpretation and decision
+
+The audit did not find evidence to promote a gameplay agent or alter game rules:
+
+- The frozen-panel random anomaly is explained by the original random agent's action-seeking bias; the same-panel uniform-legal control scored 355/360 (98.6%), versus 337/360 (93.6%) for the biased random agent. The diagnostic does not indicate a scoring or seat-mirroring defect.
+- Plan-wide:32 remains a **registered experimental variant**. Its 16-candidate shortlist gains 40 delayed-suite trials and shows a positive per-position paired result (14 positions favor wide, 2 favor narrow; p=0.0042), but solves the same 62/132 positions, costs about 36% more on the measured panel workload, and the matched panel comparison is inconclusive at 49.2%. This targeted gain does not justify changing the default shortlist.
+- PlanDeep was not promoted: the paired delayed suite and matched general panel did not support it.
+- Super root guidance was not promoted: Super:128's matched general-panel comparison is inconclusive, and its delayed-suite performance is far below Plan:32. More root-prior tuning without a controlled experiment would be guesswork.
+
+The audit's experimental implementations and analysis tooling are retained on this isolated branch for future testing; the default gameplay agents and game rules remain unchanged. The latest completed test workflow **46380374015** on commit `479b56185541b0bceb51d6e792be8c62c0298131` passed pytest, golden-game reproducibility, and the 40-game whole-pool fuzz/invariant run. This documentation-only closure update does not modify gameplay code. No merge to `main` has been made.
