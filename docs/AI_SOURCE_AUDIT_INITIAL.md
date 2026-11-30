@@ -150,3 +150,22 @@ Artifact `ai-audit-super` (15349417304) was downloaded and its JSON inspected. T
 Interpretation: root-prior guidance is registered and active, but these budget-32 measurements do **not** demonstrate that Super:32 improves on ISMCTS:32 or that it recovers the delayed-reward performance of full-turn Plan:32. The result is not a reason to increase root plan mass or to promote Super as the audit's strongest agent. A full-budget Super:384 matched experiment is still needed before judging its interactive configuration; the delayed suite remains a selected, frozen-policy diagnostic.
 
 No gameplay change was accepted from this result.
+
+
+### Paired delayed-suite comparison: Super:32 against Plan:32
+
+Both delayed-suite artifacts were run with the same 132 positions and 16 seeds per position. Pairing each seed's result across the two agents gives 2,112 matched trials: **Plan:32-only wins 732, Super:32-only wins 80, both win 571, both fail 729**. This is a large, targeted-suite difference, not a general game-level strength estimate.
+
+The family aggregates show where the root-guided MCTS still misses complete-turn tactical lines:
+
+| Family | Super:32 | Plan:32 | Plan-only wins / Super-only wins (matched) |
+|---|---:|---:|---:|
+| Gig shaping | 9/144 (6.2%) | 34/144 (23.6%) | 29 / 4 |
+| Play-around | 17/192 (8.9%) | 63/192 (32.8%) | 54 / 8 |
+| Race | 44/192 (22.9%) | 144/192 (75.0%) | 100 / 0 |
+| Dice | 45/192 (23.4%) | 135/192 (70.3%) | 106 / 16 |
+| Defend | 32/208 (15.4%) | 124/208 (59.6%) | 92 / 0 |
+| Sell-to-afford | 124/224 (55.4%) | 187/224 (83.5%) | 66 / 3 |
+| Legend-call | 58/176 (33.0%) | 97/176 (55.1%) | 59 / 20 |
+
+The largest measured gaps are race, dice manipulation, defence/reactive play, and play-around. In particular, Super:32's root boost to a shortlist of first actions is not a substitute for PlanAgent's scoring of a complete turn. No gameplay changes were accepted from this comparison; it is evidence to prioritize deeper matched evaluation and search integration, not to tune the root boost by guesswork.
