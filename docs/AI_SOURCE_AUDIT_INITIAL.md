@@ -115,3 +115,12 @@ The weakest families by trial win rate were gig-shaping (34/144, 23.6%; 1/9 full
 ### Controlled candidate-width experiment in progress
 
 Commit `061eb91857c7a42304bf1252fffc898635a56f45` adds `plan-wide:32`, a 16-plan shortlist instead of the standard 8, with other PlanAgent settings held constant, plus a 360-game matched `plan-wide:32` vs `plan:32` comparison and the additional delayed suite row. This is a tuning experiment only; it is not accepted as an improvement before the run completes and its matched results are reviewed. Tests workflow `46331574064` on this commit passed pytest, golden-game reproducibility, and the 40-game fuzz/invariant run. Benchmark workflow `46331574013` is still in progress; its results are not yet verified.
+
+
+## Super-agent integration verification (branch head `ba930463`)
+
+The audit branch now exposes `super` as a registered `IsmctsAgent` subclass. Its configuration is 384 ISMCTS iterations, maximum depth 40, PUCT coefficient 1.35, six plan candidates, whole-turn proposal budget 24, and plan-prior mass 0.35. Source inspection confirms these plan-guidance settings are active: on the first MAIN search of each turn, the inherited ISMCTS root invokes `PlanAgent._propose`, takes the first actions from the candidate lines, and mixes 35% of the root prior mass across those actions. The search still selects the action; this is guidance rather than a separate forced-plan player.
+
+CI run **46344510029** on `ba9304632fb051cfda24ace18c979016bc819a78` passed all three gates: pytest, golden-game reproducibility, and the 40-game whole-pool fuzz/invariant run. This verifies registration/configuration plumbing and branch health, **not Super's playing strength**. The benchmark workflow does not yet include `super`, and no matched win-rate or delayed-suite result for Super is claimed here.
+
+The candidate-width experiment run **46331574013** has completed its frozen panel runs and the matched `plan-wide:32` versus `plan:32` comparison, but remains in the delayed-reward-suite step; the artifact is not available until upload. Its result is therefore still pending and is not used to accept or reject the 16-candidate variant.
