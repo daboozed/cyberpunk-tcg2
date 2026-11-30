@@ -133,10 +133,17 @@ The 16-candidate shortlist (`plan-wide:32`) completed the frozen panel, the matc
 - A paired seed-by-position analysis found 43 wide wins versus 3 narrow wins across 2,112 matched trials (46 discordant trials), and 14 of the 16 positions with any changed outcomes had positive net change while 2 had negative net change (cluster-level sign test over these changed positions: two-sided p=0.0042). This is evidence of a targeted-suite improvement, but the suite is selected and not representative of general play.
 - Runtime for the frozen-panel run increased from 657.6 seconds (Plan:32) to 894.6 seconds (Plan-wide:32), approximately 36% for this workload. The wider shortlist is therefore retained as an experimental option, not adopted as the default.
 
-### Latest branch CI and pending lookahead experiment
+### Completed PlanDeep experiment (run 46352787235; branch head 97f20ede)
 
-- Test workflow **46352787183** on branch head `97f20ede2120b31602c89fd21f01fdf361510bd5` passed pytest, golden-game reproducibility, and the 40-game fuzz/invariant run.
-- The isolated PlanDeep benchmark **46352787235** on the same branch head is still running. Its frozen-panel, matched PlanDeep:32 vs Plan:32, and delayed-suite results are not yet verified; no conclusions or gameplay changes are based on it.
+The benchmark completed all three stages and artifact `ai-audit-plan-deep` (15352160606) was downloaded and inspected. PlanDeep is Plan:32 with `lookahead=2`, replaying its candidate through two of its own future turns under the fixed policy before scoring.
+
+- Frozen panel: PlanDeep:32 beat the frozen heuristic **86.4% (311/360)**, and uniform random **98.1% (353/360)**. This panel score is higher than Plan:32's previously reported panel score but is not a direct matched comparison and cannot establish an advantage.
+- Matched general-panel experiment: PlanDeep:32 vs Plan:32 **49.2% (177/360)**, Wilson 44.0–54.3%; per-pairing mean 49.2% with a 44.2–54.1% t interval across six sampled pairings. Only **18/39 discordant pairs** favoured PlanDeep (46.2%). This does not establish an advantage.
+- Delayed suite: PlanDeep:32 won **1,253/2,112 (59.3%)** and fully solved 58/132 positions, compared with Plan:32 **1,303/2,112 (61.7%)** and 62/132 solved.
+- Paired seed-by-position analysis of those two delayed artifacts: both won 1,221 trials; PlanDeep-only 32; Plan-only 82; neither 777. Across positions, PlanDeep had a higher per-position win count on 5, Plan:32 on 25, and 102 tied. A two-sided position-level sign test on the 30 non-tied positions gives p=0.000325. This cluster-aware direction agrees with the raw paired outcome counts, which must not be treated as independent trials.
+- The notable family trade-off: PlanDeep gains on gig-shaping (45/144 vs 34/144, including 16 Deep-only and 5 Plan-only matched outcomes), but loses on play-around (32/192 vs 63/192, 0 Deep-only and 31 Plan-only), dice (124/192 vs 135/192), defence (113/208 vs 124/208), and legend-call (89/176 vs 97/176).
+
+The two-own-turn lookahead was **not accepted as a default improvement**: the matched general-panel result is neutral/inconclusive and the selected delayed suite is worse overall, with the per-position comparison favouring Plan:32. These results show that simply extending the fixed-policy horizon is not a reliable improvement. The main recurring weakness in plan search is the play-around family, not a lack of lookahead alone.
 
 
 ### Super:32 measured audit (run 46356032716; branch head 2ba1b149)
@@ -169,3 +176,10 @@ The family aggregates show where the root-guided MCTS still misses complete-turn
 | Legend-call | 58/176 (33.0%) | 97/176 (55.1%) | 59 / 20 |
 
 The largest measured gaps are race, dice manipulation, defence/reactive play, and play-around. In particular, Super:32's root boost to a shortlist of first actions is not a substitute for PlanAgent's scoring of a complete turn. No gameplay changes were accepted from this comparison; it is evidence to prioritize deeper matched evaluation and search integration, not to tune the root boost by guesswork.
+
+
+### Reproducible paired delayed-suite analysis tool
+
+Added `tools/audit_compare_delayed.py` and `tests/test_audit_compare_delayed.py`. The tool aligns position IDs and seeds, rejects mismatched artifacts, and reports paired outcome counts, exact two-sided paired-binomial p-values, family and horizon summaries, and per-position solved counts. It is analysis tooling only; no game or agent behaviour was changed by this addition.
+
+The tool was exercised against the downloaded PlanDeep and Plan:32 artifacts, yielding the paired counts above. Its three unit tests cover paired counts, exact-test edge cases, family/horizon grouping, and mismatch rejection. CI verification for the tool and this documentation update is pending.
