@@ -139,27 +139,67 @@ class Game:
         self.lines += said
         return said
 
+    def _ai_thinking(self, choice, index: int) -> str:
+        """Explain the selected move using the planner's actual retained line, not invented intent."""
+        from cptcg.cli.render import describe
+
+        selected = describe(self.s, choice, index)
+        agent = self.agent
+        line = getattr(agent, "_plan", None)
+        if line:
+            follow = []
+            for kind, action in line[:4]:
+                inst = getattr(action, "inst", None)
+                card = self.s.card(inst).name if inst is not None and inst >= 0 else ""
+                label = type(action).__name__ + (f" {card}" if card else "")
+                follow.append(label)
+            more = f"; then {', '.join(follow)}" if follow else ""
+            worlds = getattr(agent, "worlds", 1)
+            candidates = getattr(agent, "candidates", 1)
+            depth = getattr(agent, "lookahead", 0)
+            return (f"AI PLAN — {selected}{more}. WHY: the turn planner evaluates complete "
+                    f"sequences with its learned value model, compares up to {candidates} candidate "
+                    f"plans across {worlds} sampled hidden-information worlds, and checks "
+                    f"{depth} future own turn(s) of lookahead. This is the planner's selected line, "
+                    f"not a claim that every opponent response is known.")
+        visits = getattr(agent, "last_visits", None) or {}
+        if visits:
+            ranked = sorted(visits.items(), key=lambda item: item[1], reverse=True)[:3]
+            options = []
+            for action, count in ranked:
+                try:
+                    idx = choice.options.index(action)
+                    options.append(f"{describe(self.s, choice, idx)} ({count} visits)")
+                except ValueError:
+                    continue
+            value = getattr(agent, "last_value", None)
+            estimate = f"; estimated win probability {value:.1%}" if value is not None else ""
+            return (f"AI SEARCH — chose {selected}. WHY: search allocated the most visits to this "
+                    f"line; leading candidates: {'; '.join(options)}{estimate}.")
+        return (f"AI MOVE — {selected}. WHY: this agent selected the move using its configured "
+                f"policy; no retained multi-move plan or search-visit explanation is available.")
+
     def run_ai(self) -> None:
         """Let the AI act until it's the human's decision or the game is over.
 
-        Every AI action that produces narration is snapshotted, so the client can play the rival's
-        turn back one move at a time instead of cutting from "end turn" straight to the next prompt.
-        Only actions that say something get a frame: most decisions are internal (which target, what
-        order) and would show an unchanged board. FRAME_CAP bounds the response; past it the client
-        still lands on the correct final board, it just does not animate the tail.
+        Each AI move gets a decision note and a board snapshot. Planner notes show the actual
+        remaining line selected by the turn planner; search notes show retained root visits.
         """
         self.frames = []
         guard = 0
         while not self.s.over and self.s.pending is not None and self.s.pending.player != self.human and guard < 500:
             legal_actions(self.s)
+            choice = self.s.pending
             played = len(self.s.played)
-            apply(self.s, self.agent.act(self.s, self.s.pending))
+            index = self.agent.act(self.s, choice)
+            thought = self._ai_thinking(choice, index)
+            apply(self.s, index)
             guard += 1
             said = self._narrate()
-            if said and len(self.frames) < FRAME_CAP:
-                # Which card this move played, if any. A Program never reaches the board — it
-                # resolves and goes to the trash — so a client diffing zones would never see it,
-                # and the one card the move was *about* would be the one it could not show.
+            said.append(thought)
+            self.lines.append(thought)
+            if len(self.frames) < FRAME_CAP:
+                # Keep the card that was played in the frame: Programs resolve to trash immediately.
                 shown = None
                 if len(self.s.played) > played:
                     shown = card_json(self.s, self.s.played[-1])
