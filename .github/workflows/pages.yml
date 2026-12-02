@@ -1,4 +1,5 @@
 name: Deploy the playable site to GitHub Pages
+# Publish the independent daboozed/cyberpunk-tcg2 copy.
 
 on:
   push:
