@@ -132,26 +132,12 @@ function textFace(c) {
 let CLAIM = null;
 function claim(o) { if (CLAIM && o) CLAIM.add(o.index); }
 
-// Ending the turn is the one move with no way back that a thumb can reach by accident: it sits in
-// a fixed place, it is the button a player aims for twenty times a game, and there is no card to
-// tap by mistake instead — the tap either lands on it or it does not. So it asks twice. The first
-// tap arms it and says so; the second ends the turn. Anything else on the page stands it down, and
-// so does a few seconds of nothing, because a button left hot is its own accident waiting.
-let ARMED = null;
-function disarm() { if (ARMED) { const a = ARMED; ARMED = null; a.reset(); } }
-document.addEventListener("click", disarm);
-
+// End turn immediately on a single deliberate tap.
 function endTurnButton(end, onAct, cls) {
   const b = el("button", cls, "END TURN");
-  let timer = null;
-  const reset = () => { clearTimeout(timer); b.classList.remove("armed"); b.textContent = "END TURN"; };
   b.onclick = (e) => {
     e.stopPropagation();
-    if (ARMED && ARMED.b === b) { disarm(); onAct(end.index); return; }
-    disarm();
-    b.classList.add("armed"); b.textContent = "END TURN · CONFIRM";
-    timer = setTimeout(() => { if (ARMED && ARMED.b === b) disarm(); }, 5000);
-    ARMED = { b, reset };
+    onAct(end.index);
   };
   return b;
 }
@@ -160,7 +146,6 @@ function renderBoard(root, v, { interactive, onAct, watching, onSkip, fresh } = 
   harvestImages(root);              // keep the faces; only the boxes around them are rebuilt
   root.innerHTML = "";
   closeCardMenu();
-  disarm();
   endDrag();                          // nothing survives a render: the nodes a drag held are gone
   CLAIM = new Set();
   const me = v.perspective == null ? 0 : v.perspective;   // bottom seat
