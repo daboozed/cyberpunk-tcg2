@@ -2629,12 +2629,13 @@ async function init() {
   cards.forEach(c => { CARDS[c.id] = c; });
   await loadCardLinks();
   const decks = await api("/api/decks");
-  for (const sel of [$("#deckMe"), $("#deckAi")]) {
+  for (const sel of [$("#deckMe"), $("#deckAi"), $("#iDeck")]) {
     decks.filter(d => d.ok).forEach(d => { const o = el("option", "", `${d.name} (${d.size}) — ${d.path}`); o.value = d.path; sel.append(o); });
   }
   const pick = (sel, path, fallback) => { const o = [...sel.options].find(x => x.value === path); if (o) sel.value = path; else if (sel.options.length > fallback) sel.selectedIndex = fallback; };
   pick($("#deckMe"), "data/decks/the_heist.json", 0);            // the retail starters are the default matchup
   pick($("#deckAi"), "data/decks/embracing_power.json", 1);
+  pick($("#iDeck"), "data/decks/kawa_yyr.json", 0);
   $("#newGame").onclick = () => newGame().catch(e => alert(e.message));
   const reps = await api("/api/replays");
   reps.forEach(f => { const o = el("option", "", f); o.value = f; $("#replayFile").append(o); });
