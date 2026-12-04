@@ -1831,17 +1831,21 @@ function fillDeckChecklist(decks) {
   decks.forEach(d => { const l = el("label"); const c = el("input"); c.type = "checkbox"; c.value = d.path; c.checked = was.size ? was.has(d.path) : (window.CPTCG_BRIDGE ? /the_heist|embracing_power/.test(d.path) : d.path.startsWith("data/decks/sample_")); l.append(c, `${d.name} `, el("small", "", `(${d.size}) ${d.legends.map(x => CARDS[x]?.name || x).join(" / ")}`)); tl.append(l); });
 }
 function fillImproveChecklist(decks) {
-  const root = $("#iOpponents"); root.innerHTML = "";
+  const root = $("#iOpponents");
+  const was = new Set([...root.querySelectorAll("input:checked")].map(c => c.value));
+  const had = root.children.length > 0;
+  root.innerHTML = "";
   const preferred = /kawa_yyr|bbg_showdown|rrg\.json|ggr\.json|yyb\.json/;
   decks.forEach(d => {
     const label = el("label"), check = el("input");
-    check.type = "checkbox"; check.value = d.path; check.checked = preferred.test(d.path);
+    check.type = "checkbox"; check.value = d.path; check.checked = had ? was.has(d.path) : preferred.test(d.path);
     label.append(check, `${d.name} `, el("small", "", `(${d.size})`)); root.append(label);
   });
 }
 async function refreshDecks() {
   const decks = (await api("/api/decks")).filter(d => d.ok);
   fillDeckChecklist(decks);
+  fillImproveChecklist(decks);
   for (const sel of [$("#deckMe"), $("#deckAi"), $("#bLoad"), $("#iDeck")]) {
     const have = new Set([...sel.options].map(o => o.value));
     decks.forEach(d => { if (!have.has(d.path)) { const o = el("option", "", sel.id === "bLoad" ? `${d.name} (${d.size})` : `${d.name} (${d.size}) — ${d.path}`); o.value = d.path; sel.append(o); } });
@@ -1935,7 +1939,6 @@ async function initLab(decks, arche) {
     $("#iSteps").value = 2; $("#iSeeds").value = 5; $("#iBatches").value = 1;
   }
   fillDeckChecklist(decks);
-  fillImproveChecklist(decks);
   archetypeChecklist($("#gArchetypes"), arche);
   $("#gRun").onclick = async () => {
     const body = jobBody("generate");
