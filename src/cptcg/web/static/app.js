@@ -1830,12 +1830,22 @@ function fillDeckChecklist(decks) {
   const was = new Set([...tl.querySelectorAll("input:checked")].map(c => c.value)); tl.innerHTML = "";
   decks.forEach(d => { const l = el("label"); const c = el("input"); c.type = "checkbox"; c.value = d.path; c.checked = was.size ? was.has(d.path) : (window.CPTCG_BRIDGE ? /the_heist|embracing_power/.test(d.path) : d.path.startsWith("data/decks/sample_")); l.append(c, `${d.name} `, el("small", "", `(${d.size}) ${d.legends.map(x => CARDS[x]?.name || x).join(" / ")}`)); tl.append(l); });
 }
+function fillImproveChecklist(decks) {
+  const root = $("#iOpponents"); root.innerHTML = "";
+  const preferred = /kawa_yyr|bbg_showdown|rrg\.json|ggr\.json|yyb\.json/;
+  decks.forEach(d => {
+    const label = el("label"), check = el("input");
+    check.type = "checkbox"; check.value = d.path; check.checked = preferred.test(d.path);
+    label.append(check, `${d.name} `, el("small", "", `(${d.size})`)); root.append(label);
+  });
+}
 async function refreshDecks() {
   const decks = (await api("/api/decks")).filter(d => d.ok);
   fillDeckChecklist(decks);
-  for (const sel of [$("#deckMe"), $("#deckAi"), $("#bLoad")]) {
+  for (const sel of [$("#deckMe"), $("#deckAi"), $("#bLoad"), $("#iDeck")]) {
     const have = new Set([...sel.options].map(o => o.value));
     decks.forEach(d => { if (!have.has(d.path)) { const o = el("option", "", sel.id === "bLoad" ? `${d.name} (${d.size})` : `${d.name} (${d.size}) — ${d.path}`); o.value = d.path; sel.append(o); } });
+    if (sel.id === "iDeck" && !sel.value && have.has("data/decks/kawa_yyr.json")) sel.value = "data/decks/kawa_yyr.json";
   }
 }
 // The builders a league or a batch can use: the Explorer (invents a deck shape) and every
@@ -1873,6 +1883,7 @@ function picked(sel) { return [...document.querySelectorAll(`${sel} input:checke
 // The body a START button posts to /api/jobs; the estimate sends the same one to /api/estimate.
 function jobBody(kind) {
   if (kind === "tourney") return { kind, name: $("#tName").value, decks: picked("#tDecks"), games: +$("#tGames").value, agent: $("#tAgent").value, seed: +$("#tSeed").value };
+  if (kind === "improve") return { kind, deck: $("#iDeck").value, opponents: picked("#iOpponents"), agent: $("#iAgent").value, steps: +$("#iSteps").value, seed: +$("#iSeed").value, seeds: +$("#iSeeds").value, batches: +$("#iBatches").value };
   if (kind === "league") return { kind, name: $("#lName").value, archetypes: picked("#lArchetypes"), builders: +$("#lBuilders").value, generations: +$("#lGens").value, steps: +$("#lSteps").value, games: +$("#lGames").value, seed: +$("#lSeed").value, knowledge: $("#lKnowledge").checked, hof: $("#lHof").checked };
   return { kind: "generate", name: $("#gName").value, archetypes: picked("#gArchetypes"), count: +$("#gCount").value, seed: +$("#gSeed").value, screen: +$("#gScreen").value, keep: +$("#gKeep").value };
 }
@@ -1921,8 +1932,10 @@ function wireEstimate(kind, form, inputs) {
 async function initLab(decks, arche) {
   if (window.CPTCG_BRIDGE) {                    // browser build: one thread — start small
     $("#tGames").value = 40; $("#lBuilders").value = 3; $("#lGens").value = 1; $("#lSteps").value = 1; $("#lGames").value = 20; $("#gCount").value = 12;
+    $("#iSteps").value = 2; $("#iSeeds").value = 5; $("#iBatches").value = 1;
   }
   fillDeckChecklist(decks);
+  fillImproveChecklist(decks);
   archetypeChecklist($("#gArchetypes"), arche);
   $("#gRun").onclick = async () => {
     const body = jobBody("generate");
@@ -1940,9 +1953,18 @@ async function initLab(decks, arche) {
     pollJobs();
   };
   const updT = wireEstimate("tourney", $("#tRun").closest(".setup"), ["#tDecks input", "#tGames"]);
+  wireEstimate("improve", $("#iRun").closest(".setup"), ["#iDeck", "#iOpponents input", "#iSteps", "#iSeeds", "#iBatches"]);
   wireEstimate("league", $("#lRun").closest(".setup"), ["#lBuilders", "#lGens", "#lSteps", "#lGames", "#lHof"]);
   wireEstimate("generate", $("#gRun").closest(".setup"), ["#gCount", "#gScreen"]);
   $("#tDecks").addEventListener("change", updT);
+  $("#iRun").onclick = async () => {
+    const body = jobBody("improve");
+    if (!body.deck) { alert("choose a starting deck"); return; }
+    if (body.opponents.filter(p => p !== body.deck).length < 1) { alert("pick at least one opponent other than the starting deck"); return; }
+    try { await api("/api/jobs", body); }
+    catch (e) { alert(e.message); return; }
+    pollJobs();
+  };
   $("#lRun").onclick = async () => {
     const body = jobBody("league");
     if (!body.archetypes.length) { alert("tick the Explorer or at least one archetype"); return; }
