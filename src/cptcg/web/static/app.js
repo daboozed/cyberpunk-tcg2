@@ -1845,7 +1845,7 @@ async function refreshDecks() {
   for (const sel of [$("#deckMe"), $("#deckAi"), $("#bLoad"), $("#iDeck")]) {
     const have = new Set([...sel.options].map(o => o.value));
     decks.forEach(d => { if (!have.has(d.path)) { const o = el("option", "", sel.id === "bLoad" ? `${d.name} (${d.size})` : `${d.name} (${d.size}) — ${d.path}`); o.value = d.path; sel.append(o); } });
-    if (sel.id === "iDeck" && !sel.value && have.has("data/decks/kawa_yyr.json")) sel.value = "data/decks/kawa_yyr.json";
+    if (sel.id === "iDeck" && !have.size && decks.some(d => d.path === "data/decks/kawa_yyr.json")) sel.value = "data/decks/kawa_yyr.json";
   }
 }
 // The builders a league or a batch can use: the Explorer (invents a deck shape) and every
