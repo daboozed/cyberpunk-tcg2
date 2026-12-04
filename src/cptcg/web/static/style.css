@@ -1617,3 +1617,273 @@ body.mat { position: fixed; inset: 0; width: 100%; }
   .carddetail-content { grid-template-columns: minmax(112px, .78fr) minmax(0, 1fr); gap: 8px; }
   .carddetail-rules { padding: 7px; font-size: 11px; }
 }
+
+
+/* ---------------------------------------------------------------------------
+   ChoomBattler board pass 3
+   The match renderer already separates the information sidebar from the table.
+   This final geometry pass gives the table the same three rails and seven
+   horizontal bands as the reference board, without changing game/action logic.
+--------------------------------------------------------------------------- */
+.board {
+  --side-l: clamp(300px, 25vw, 384px);
+  --side-r: 0px;
+  --strip: clamp(58px, 5vw, 72px);
+  --centre: calc(100vw - var(--side-l) - 112px);
+  --head: 40px;
+  --card-h: min(
+    calc((100vh - var(--head) - 190px) / 3.4),
+    calc((100vw - var(--side-l) - 170px) / 5.4),
+    134px
+  );
+  --card-w: calc(var(--card-h) / 1.41);
+  --die: clamp(27px, 2.8vw, 40px);
+  grid-template-columns: var(--side-l) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  height: calc(100dvh - var(--head));
+  min-height: 0;
+  overflow: hidden;
+  background: #07090d;
+}
+.match-sidebar {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid #29363d;
+  background: linear-gradient(180deg, #0b0e13, #080a0e);
+}
+.match-sidebar > .controls { flex: 0 0 auto; }
+.match-sidebar > .phase { flex: 0 0 auto; }
+.match-sidebar > .prompt { flex: 0 0 auto; min-height: 90px; max-height: 30%; }
+.match-sidebar > .p-cardinfo { flex: 0 1 auto; max-height: 24%; }
+.match-sidebar > .logwrap { flex: 1 1 0; min-height: 90px; }
+.match-sidebar .controls {
+  border-color: rgba(71, 105, 117, .5);
+  background: #0c1218;
+}
+.match-sidebar .phase {
+  padding: 7px 9px;
+  border-left: 2px solid var(--cyan);
+  background: #10171d;
+}
+.match-sidebar .phase .title { font-size: 14px; padding: 5px 8px 5px 22px; }
+.match-sidebar .phase .sub { font-size: 10px; letter-spacing: .07em; }
+.match-sidebar .phase .endturn {
+  min-height: 34px;
+  margin-top: 6px;
+  background: #d4c900;
+  color: #090a08;
+  border-color: #f0e900;
+  font-size: 12px;
+}
+.match-sidebar .prompt,
+.match-sidebar .p-cardinfo,
+.match-sidebar .logwrap { border-radius: 2px; }
+.match-sidebar .logwrap { background: rgba(0,0,0,.22); }
+.match-table {
+  --die: clamp(27px, 2.8vw, 40px);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) var(--strip);
+  grid-template-rows:
+    minmax(54px, .58fr)
+    minmax(34px, .34fr)
+    minmax(0, 1fr)
+    minmax(32px, .32fr)
+    minmax(0, 1fr)
+    minmax(34px, .34fr)
+    minmax(54px, .58fr);
+  grid-template-areas:
+    "ofix ohand ohand"
+    "oleg oleg ostk"
+    "ofield ofield ostk"
+    "ogig mgig ostk"
+    "mfield mfield mstk"
+    "mleg mleg mstk"
+    "mfix mhand mhand";
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 5px;
+  border: 1px solid #29424b;
+  background:
+    linear-gradient(180deg,
+      rgba(7, 22, 29, .98) 0%,
+      rgba(6, 15, 20, .98) 49.6%,
+      rgba(44, 12, 19, .98) 50.4%,
+      rgba(22, 8, 13, .98) 100%);
+  box-shadow: inset 0 0 0 1px rgba(75, 154, 170, .06);
+}
+.match-table > .left,
+.match-table > .center { display: contents; }
+.match-table .nameplate { display: none; }
+.match-table .p-opp-hand { grid-area: ohand; }
+.match-table .p-opp-fixer { grid-area: ofix; }
+.match-table .p-opp-gig { grid-area: ogig; }
+.match-table .p-opp-legends { grid-area: oleg; }
+.match-table .p-opp-field { grid-area: ofield; }
+.match-table .stacks.opp { grid-area: ostk; }
+.match-table .p-my-field { grid-area: mfield; }
+.match-table .stacks.mine { grid-area: mstk; }
+.match-table .p-my-legends { grid-area: mleg; }
+.match-table .p-my-hand { grid-area: mhand; }
+.match-table .p-my-fixer { grid-area: mfix; }
+.match-table .p-my-gig { grid-area: mgig; }
+.match-table .p-opp-hand,
+.match-table .p-my-hand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 8px;
+  background: rgba(0,0,0,.14);
+  border: 1px solid rgba(82, 139, 153, .24);
+}
+.match-table .p-opp-hand { align-items: flex-start; }
+.match-table .hand .card { flex: 0 0 auto; }
+.match-table .p-opp-fixer,
+.match-table .p-my-fixer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 3px 1px;
+  background: rgba(2, 7, 11, .82);
+  border-color: rgba(70, 120, 132, .42);
+}
+.match-table .p-opp-fixer .dice,
+.match-table .p-my-fixer .dice {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.match-table .p-opp-gig,
+.match-table .p-my-gig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 1px 5px;
+  background: rgba(5, 12, 17, .95);
+  border-top: 2px solid var(--cyan);
+  border-bottom: 1px solid rgba(45, 226, 230, .24);
+}
+.match-table .p-my-gig {
+  border-top-color: var(--red);
+  border-bottom-color: rgba(255, 92, 108, .24);
+}
+.match-table .gigs {
+  width: 100%;
+  min-height: 0;
+  padding: 1px 3px 10px;
+  flex-direction: row;
+  gap: 6px;
+}
+.match-table .gigs .list {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.match-table .score { padding: 1px 5px; }
+.match-table .p-opp-field,
+.match-table .p-my-field {
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 5px 9px;
+  overflow-x: auto;
+  overflow-y: visible;
+  background: rgba(4, 11, 15, .62);
+  border: 1px solid rgba(45, 226, 230, .36);
+  border-radius: 2px;
+}
+.match-table .p-my-field {
+  background: rgba(28, 7, 12, .60);
+  border-color: rgba(255, 78, 99, .42);
+}
+.match-table .p-opp-legends,
+.match-table .p-my-legends {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.match-table .legendrow .legends,
+.match-table .legendrow .eddies {
+  min-width: 0;
+  overflow: hidden;
+  align-items: center;
+  background: rgba(3, 9, 13, .76);
+  border-color: rgba(58, 105, 118, .28);
+  border-radius: 2px;
+}
+.match-table .legendrow .legends { flex: 0 0 auto; }
+.match-table .legendrow .eddies { flex: 1 1 auto; }
+.match-table .eddies .list { align-items: center; }
+.match-table .stacks {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  min-height: 0;
+}
+.match-table .stackbox {
+  min-height: 0;
+  background: rgba(3, 8, 12, .9);
+  border-color: rgba(65, 112, 126, .48);
+  border-radius: 2px;
+}
+.match-table .card { flex: 0 0 auto; }
+.match-table .p-my-hand .card { transform-origin: center bottom; }
+.match-table .p-opp-hand .card { transform-origin: center top; }
+
+/* At shorter desktop heights, compress the hand/Legend bands before sacrificing field space. */
+@media (min-width: 701px) and (max-height: 560px) {
+  .board {
+    --card-h: min(
+      calc((100dvh - var(--head) - 150px) / 3.4),
+      calc((100vw - var(--side-l) - 170px) / 5.4),
+      112px
+    );
+    --card-w: calc(var(--card-h) / 1.41);
+  }
+  .match-table {
+    grid-template-rows:
+      minmax(44px, .48fr)
+      minmax(28px, .28fr)
+      minmax(0, 1fr)
+      minmax(28px, .28fr)
+      minmax(0, 1fr)
+      minmax(28px, .28fr)
+      minmax(44px, .48fr);
+  }
+  .match-sidebar { padding: 5px; gap: 4px; }
+  .match-sidebar > .prompt { min-height: 76px; }
+}
+
+/* Tablet and phone retain the same game zones but stack the information rail below the mat. */
+@media (max-width: 900px) {
+  .board { grid-template-columns: clamp(230px, 31vw, 300px) minmax(0,1fr); gap: 4px; padding: 4px; }
+  .match-table { grid-template-columns: 38px minmax(0,1fr) 48px; gap: 3px; padding: 3px; }
+}
+@media (max-width: 700px) {
+  .board {
+    display: flex;
+    flex-direction: column-reverse;
+    height: calc(100dvh - var(--head));
+    overflow: auto;
+  }
+  .match-table {
+    flex: 1 0 60vh;
+    min-height: 560px;
+    grid-template-columns: 34px minmax(0,1fr) 42px;
+    grid-template-rows: 72px 48px minmax(150px,1fr) 44px minmax(150px,1fr) 48px 92px;
+  }
+  .match-sidebar { flex: 0 0 auto; max-height: 38dvh; }
+  .match-sidebar > .logwrap { min-height: 70px; }
+}
