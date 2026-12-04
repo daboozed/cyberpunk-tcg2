@@ -1939,6 +1939,7 @@ async function initLab(decks, arche) {
     $("#iSteps").value = 2; $("#iSeeds").value = 5; $("#iBatches").value = 1;
   }
   fillDeckChecklist(decks);
+  fillImproveChecklist(decks);
   archetypeChecklist($("#gArchetypes"), arche);
   $("#gRun").onclick = async () => {
     const body = jobBody("generate");
