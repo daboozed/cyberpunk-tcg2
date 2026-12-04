@@ -1,0 +1,32 @@
+{
+  "name": "GGR",
+  "legends": [
+    "padre-man-of-the-cross",
+    "jackie-welles-mamas-favorite",
+    "v-streetkid"
+  ],
+  "main": {
+    "maxtac-squadron": 2,
+    "synapse-burnout": 2,
+    "sandevistan": 3,
+    "riot-shield": 2,
+    "meredith-stout-stone-cold-corpo": 2,
+    "corpo-security": 2,
+    "maxtac-av": 3,
+    "mantis-blades": 3,
+    "overwatch-panams-gift": 3,
+    "pepe-najarro-working-doubles": 3,
+    "wild-in-the-streets": 2,
+    "johnny-silverhand-never-stop-fighting": 3,
+    "memory-relapse": 3,
+    "industrial-assembly": 2,
+    "dont-fear-the-reaper": 3,
+    "peace-offering": 2
+  },
+  "sideboard": {
+    "riding-nomad": 3,
+    "take-control": 1,
+    "royce-dont-call-me-simon": 3
+  },
+  "note": "User-supplied GGR list. Sideboard is recorded for reference; current game simulations use the main deck only."
+}
