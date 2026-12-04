@@ -1,0 +1,34 @@
+{
+  "name": "BBG Showdown!",
+  "legends": [
+    "alt-cunningham-soulkiller-architect",
+    "hanako-arasaka-daughter-of-the-emperor",
+    "jackie-welles-pour-one-out-for-me"
+  ],
+  "main": {
+    "jacked-in-voodoo-boy": 3,
+    "maman-brigitte-spirit-of-death": 3,
+    "pepe-najarro-working-doubles": 3,
+    "valentino-street-racer": 2,
+    "riot-shield": 2,
+    "chrome-reverie": 1,
+    "floor-it": 3,
+    "les-elemens": 3,
+    "nocturne-op55n1": 3,
+    "peace-offering": 3,
+    "pyramid-song": 3,
+    "take-control": 2,
+    "three-mouths-one-desire": 3,
+    "towerfall": 3,
+    "trust-no-one": 3
+  },
+  "sideboard": {
+    "chrome-reverie": 1,
+    "delamain-rideshare-ai": 2,
+    "dying-night-vs-pistol": 1,
+    "lizzy-wizzy-delicate-weapon": 1,
+    "modded-kusanagi": 1,
+    "valentino-street-racer": 1
+  },
+  "note": "User-supplied BBG Showdown! list. Sideboard is recorded for reference; current game simulations use the main deck only."
+}

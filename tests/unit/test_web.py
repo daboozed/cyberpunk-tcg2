@@ -217,6 +217,25 @@ def _check_save(base, tmp_path, built):
     assert ex.value.code == 400
 
 
+def test_user_supplied_decks_are_listed_and_valid(base):
+    expected = {
+        "Kawa YYR": "data/decks/kawa_yyr.json",
+        "BBG Showdown!": "data/decks/bbg_showdown.json",
+        "RRG": "data/decks/rrg.json",
+        "GGR": "data/decks/ggr.json",
+        "YYB": "data/decks/yyb.json",
+    }
+    listed = {d["name"]: d for d in get(base, "/api/decks")}
+    for name, path in expected.items():
+        assert path in {d["path"] for d in listed.values()}
+        deck = next(d for d in listed.values() if d["path"] == path)
+        assert deck["name"] == name and deck["ok"], deck
+        raw = json.loads((web.ROOT / path).read_text(encoding="utf-8"))
+        assert len(raw["legends"]) == 3
+        assert 40 <= deck["size"] <= 50
+        assert sum(raw["sideboard"].values()) == 7
+
+
 def test_lab_jobs(base):
     # A tiny tournament between two sample decks with random bots finishes in seconds.
     decks = [d["path"] for d in get(base, "/api/decks") if d["name"].startswith("Sample")][:2]
@@ -258,6 +277,33 @@ def test_lab_jobs(base):
     shutil.rmtree(web.ROOT / "out" / "lab" / bad_dir(bad["id"]), ignore_errors=True)
 
 
+def test_improve_job_saves_a_separate_deck_with_fixed_legends_and_sideboard(base):
+    from pathlib import Path
+
+    source_path = "data/decks/kawa_yyr.json"
+    source = json.loads((web.ROOT / source_path).read_text(encoding="utf-8"))
+    job = post(base, "/api/jobs", {
+        "kind": "improve", "deck": source_path,
+        "opponents": ["data/decks/bbg_showdown.json"],
+        "steps": 1, "seeds": 2, "batches": 1, "agent": "random", "seed": 17, "jobs": 1,
+    })
+    for _ in range(300):
+        result = get(base, f"/api/jobs/{job['id']}")
+        if result["status"] != "running":
+            break
+        time.sleep(0.1)
+    assert result["status"] == "done", result
+    assert len(result["decks"]) == 1
+    saved_path = result["decks"][0]
+    saved = json.loads((web.ROOT / saved_path).read_text(encoding="utf-8"))
+    assert saved["legends"] == source["legends"]
+    assert saved["sideboard"] == source["sideboard"]
+    assert 40 <= sum(saved["main"].values()) <= 50
+    assert saved["name"].endswith("AI Improved")
+    Path(web.ROOT / saved_path).unlink()
+    (web.ROOT / saved_path).parent.rmdir()
+
+
 def bad_dir(job_id: str) -> str:
     return f"tourney-{job_id}"
 
@@ -272,6 +318,10 @@ def test_estimate_is_a_range_from_the_job_body(base):
     lg = post(base, "/api/estimate", {"kind": "league", "builders": 4, "generations": 2, "steps": 3, "games": 60, "hof": False})
     assert 0 < lg["games_min"] <= lg["games_max"] and lg["steps"] == 2 * (4 * 3 + 6) and lg["unit"] == "steps"
     assert post(base, "/api/estimate", {"kind": "league", "builders": 4, "generations": 2, "steps": 3, "games": 60})["games_max"] >= lg["games_max"]
+    im = post(base, "/api/estimate", {"kind": "improve", "deck": "data/decks/kawa_yyr.json",
+                "opponents": ["data/decks/kawa_yyr.json", "data/decks/bbg_showdown.json", "data/decks/rrg.json"],
+                "steps": 3, "seeds": 5, "batches": 2})
+    assert im["games_min"] == 80 and im["games_max"] == 200 and im["steps"] == 3 and im["unit"] == "swaps"
     g = post(base, "/api/estimate", {"kind": "generate", "count": 5, "screen": 3, "hof_panel": False})
     assert g["games_min"] == g["games_max"] == 5 * 3 * 4 and g["steps"] == 10 and g["unit"] == "decks"
     assert post(base, "/api/estimate", {"kind": "generate", "count": 5, "screen": 0})["games_max"] == 0

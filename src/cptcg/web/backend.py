@@ -543,6 +543,71 @@ def _run_tourney(job: Job) -> None:
     job.set_progress("standings: " + ", ".join(decks[i].name for i in order), **tracker.to_json())
 
 
+def _run_improve(job: Job) -> None:
+    """Hill-climb one supplied deck against a chosen field, keeping its Legend triple fixed."""
+    from cptcg.deck.builder import hill_climb
+    from cptcg.sim import budget as game_budget
+    from cptcg.sim.stats import SPRT
+
+    body = job.params
+    source = abs_deck_path(str(body.get("deck") or ""))
+    if source is None:
+        raise ValueError("choose an existing starting deck")
+    champion = Decklist.load(source)
+    v = validate(champion, reg())
+    if not v.ok:
+        raise ValueError(f"{champion.name}: {v.errors[0]}")
+
+    field_paths = [abs_deck_path(str(p)) for p in body.get("opponents") or []]
+    if any(p is None for p in field_paths):
+        raise ValueError("one or more opponent decks could not be found")
+    field_paths = [p for p in field_paths if p != source]
+    if not field_paths:
+        raise ValueError("choose at least one opponent other than the starting deck")
+    field = [Decklist.load(p) for p in field_paths]
+    for opponent in field:
+        v = validate(opponent, reg())
+        if not v.ok:
+            raise ValueError(f"{opponent.name}: {v.errors[0]}")
+
+    steps = max(1, min(100, int(body.get("steps", 10))))
+    seeds = max(2, min(100, int(body.get("seeds", 10))))
+    batches = max(1, min(5, int(body.get("batches", 2))))
+    seed = int(body.get("seed", 0))
+    agent = str(body.get("agent") or "expert-lite:16")
+    min_games, max_games = game_budget.climb_budget(len(field), steps, seeds, batches)
+    job.set_progress(f"Starting {champion.name}: {steps} possible swaps against {len(field)} opponents using {agent}",
+                      phase="starting", step=0, steps=steps, unit="swaps",
+                      remaining_min=min_games, remaining_max=max_games)
+
+    def on_step(rec):
+        mark = "accepted" if rec.accepted else "rejected"
+        detail = (f"{rec.challenger_wins}/{rec.discordant} discordant games, {rec.games} played"
+                  if rec.discordant else f"no differing outcomes in {rec.games} games")
+        job.set_progress(f"swap {rec.step}/{steps}: {rec.proposal} — {mark} ({detail})",
+                          phase=f"evaluating swap {rec.step} of {steps}", step=rec.step,
+                          steps=steps, unit="swaps",
+                          remaining_min=max(0, min_games - job.games),
+                          remaining_max=max(0, max_games - job.games))
+
+    best, history = hill_climb(reg(), champion, field, steps=steps, seed=seed, agent=agent,
+                               workers=body.get("jobs") or DEFAULT_WORKERS, seeds_per_batch=seeds,
+                               max_batches=batches, sprt=SPRT(float(body.get("delta", 0.1))),
+                               progress=on_step, legend_swap_rate=0.0)
+    accepted = sum(1 for item in history if item.accepted)
+    best = Decklist(f"{champion.name} — AI Improved", best.legends, best.main,
+                    {**best.meta, "improved_from": rel(source), "improvement_agent": agent,
+                     "improvement_steps": len(history), "improvements_accepted": accepted})
+    out = DECK_DIRS[0] / "improved"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{deck_slug(champion.name)}-{job.id}.json"
+    best.save(path)
+    job.decks.append(rel(path))
+    job.set_progress(f"Finished: accepted {accepted} of {len(history)} tested swaps. Saved {rel(path)}",
+                     phase="finished", step=len(history), steps=steps, unit="swaps",
+                     remaining_min=0, remaining_max=0)
+
+
 def hof_extra(body: dict, n: int = 2) -> int:
     """How many hall-of-fame champions a league with these settings would add to every
     builder's climb field (0 without the option or without a store)."""
@@ -593,7 +658,14 @@ def estimate(body: dict) -> dict:
         panel = len(screen_panel(body)) if screen else 0
         lo, hi = budget.generate_budget(count, screen, panel)
         return {"games_min": lo, "games_max": hi, "steps": count + (count if screen and panel else 0), "unit": "decks"}
-    raise ValueError("kind must be tourney, league or generate")
+    if kind == "improve":
+        field = len([p for p in body.get("opponents") or [] if p != body.get("deck")])
+        steps = max(1, min(100, int(body.get("steps", 10))))
+        seeds = max(2, min(100, int(body.get("seeds", 10))))
+        batches = max(1, min(5, int(body.get("batches", 2))))
+        lo, hi = budget.climb_budget(field, steps, seeds, batches)
+        return {"games_min": lo, "games_max": hi, "steps": steps, "unit": "swaps"}
+    raise ValueError("kind must be tourney, league, generate or improve")
 
 
 def cell_note(settled: bool, n: int, cap: int) -> str:
@@ -728,15 +800,16 @@ def _run_generate(job: Job) -> None:
 
 def start_job(body: dict) -> Job:
     kind = body.get("kind")
-    if kind not in ("tourney", "league", "generate"):
-        raise ValueError("kind must be tourney, league or generate")
+    if kind not in ("tourney", "league", "generate", "improve"):
+        raise ValueError("kind must be tourney, league, generate or improve")
     if kind in ("league", "generate"):
         check_archetypes(body.get("archetypes"))
     job = Job(kind, body)
 
     def run():
         try:
-            {"tourney": _run_tourney, "league": _run_league, "generate": _run_generate}[kind](job)
+            {"tourney": _run_tourney, "league": _run_league, "generate": _run_generate,
+             "improve": _run_improve}[kind](job)
             job.status = "done"
         except JobCancelled:
             job.status = "cancelled"

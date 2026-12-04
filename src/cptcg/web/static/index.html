@@ -186,9 +186,10 @@
     <div class="labcol">
       <details class="how" id="how-lab" open>
         <summary>What LAB does, and how to use it</summary>
-        <p><b>The lab is where AIs play each other in bulk so you can measure decks instead of guessing.</b> Three kinds of job run in the background on this machine; you can keep using the other tabs while they run, and the Jobs panel shows progress. Results are files under <code>out/lab/</code> and stay available after a restart.</p>
+        <p><b>The lab is where AIs play each other in bulk so you can measure decks instead of guessing.</b> Four kinds of job run in the background on this machine; you can keep using the other tabs while they run, and the Jobs panel shows progress. Results are files under <code>out/lab/</code> and stay available after a restart.</p>
         <ul>
           <li><b>Run a tournament</b> — tick the decks, set games per pair, START. Every pair plays that many games with the first player alternating, stopping early when one side is clearly ahead. The report ranks decks three ways (see the Guide: <i>Reading a report</i>).</li>
+          <li><b>Improve a deck</b> — choose one of your saved lists and an opponent field. The AI tests one-card swaps on paired seeds, keeps statistically supported improvements, preserves the starting Legends and saves a separate improved copy.</li>
           <li><b>Run a league</b> — the AI invents decks. Each builder either explores (invents a deck shape) or builds toward an archetype learned from earlier runs; every generation they improve their deck by trial swaps against each other, play a round robin, and the worst is replaced by a fresh build. Learned card values, past champions and the archetypes themselves carry over to the next league.</li>
           <li><b>Generate decks</b> — build many different legal decks at once (novelty rules keep them varied), optionally screen them against a panel and keep only the best. They appear in every deck list, so you can play them, edit them in BUILD or enter them in a tournament.</li>
         </ul>
@@ -202,9 +203,26 @@
         <div class="row">
           <label>Name <input id="tName" placeholder="my tournament" size="14"></label>
           <label>Games/pair <input id="tGames" type="number" value="200" min="2" style="width:70px"></label>
-          <label>Agents <select id="tAgent"><option value="heuristic">heuristic</option><option value="random">random</option></select></label>
+          <label>Agents <select id="tAgent"><option value="heuristic">heuristic</option><option value="expert-lite:16">expert-lite:16</option><option value="expert:48">expert:48</option><option value="plan:48">plan:48</option><option value="random">random</option></select></label>
           <label>Seed <input id="tSeed" type="number" value="0" style="width:70px"></label>
           <button id="tRun" class="primary">START</button>
+        </div>
+      </div>
+      <div class="setup">
+        <h2>Improve a deck</h2>
+        <p class="hint">Start with one of your saved lists. The AI proposes one-card swaps, plays the original and challenger against the same opponents on paired seeds, and keeps a swap only when the measured result supports it. Your three Legends stay fixed; the original deck is never overwritten. The improved copy is saved as a new deck and becomes available in PLAY and LAB. This learns better card choices from match results; it does not retrain the pilot's underlying play policy.</p>
+        <div class="row">
+          <label>Starting deck <select id="iDeck"></select></label>
+          <label>AI pilot <select id="iAgent"><option value="expert-lite:16" selected>expert-lite:16</option><option value="expert:48">expert:48</option><option value="plan:48">plan:48</option><option value="heuristic">heuristic</option></select></label>
+          <label>Swap attempts <input id="iSteps" type="number" value="8" min="1" max="100" style="width:58px"></label>
+          <label>Seed <input id="iSeed" type="number" value="0" style="width:58px"></label>
+        </div>
+        <p class="hint">Opponent field — select the decks the AI should test against.</p>
+        <div id="iOpponents" class="checklist"></div>
+        <div class="row">
+          <label>Seeds/batch <input id="iSeeds" type="number" value="10" min="2" max="100" style="width:58px"></label>
+          <label>Batches/swap <input id="iBatches" type="number" value="2" min="1" max="5" style="width:58px"></label>
+          <button id="iRun" class="primary">IMPROVE DECK</button>
         </div>
       </div>
       <div class="setup">

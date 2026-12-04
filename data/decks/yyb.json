@@ -1,0 +1,34 @@
+{
+  "name": "YYB",
+  "legends": [
+    "v-corporate-exile",
+    "kerry-eurodyne-axe-attitude-audience",
+    "river-ward-detective-on-the-hunt"
+  ],
+  "main": {
+    "trust-no-one": 2,
+    "live-with-the-aftermath": 3,
+    "maxtac-suppression-team": 1,
+    "psycho-squad": 3,
+    "netwatch-netdriver": 1,
+    "bootleg-black-sapphire-show": 3,
+    "safety-override": 3,
+    "dexter-deshawn-one-last-chance": 3,
+    "mox-inciters": 2,
+    "floor-it": 2,
+    "adrenaline-converter": 3,
+    "zetatech-faceplate": 3,
+    "lizzy-wizzy-delicate-weapon": 2,
+    "placide-voodoo-sentinel": 3,
+    "nocturne-op55n1": 3,
+    "chrome-reverie": 3
+  },
+  "sideboard": {
+    "caliber-totentanzs-top-dog": 3,
+    "maxtac-suppression-team": 1,
+    "heywood-ripperdoc": 1,
+    "lizzy-wizzy-delicate-weapon": 1,
+    "gorilla-arms": 1
+  },
+  "note": "User-supplied YYB list. Sideboard is recorded for reference; current game simulations use the main deck only."
+}
