@@ -1001,48 +1001,71 @@ function openCardMenu(node, c, acts, onAct) {
   if (!c) return;
   const open = SHEET_INST != null && SHEET_INST === c.inst;
   closeCardMenu();
-  if (open) return;                                      // a second tap on the same card closes it
-  if (node.classList.contains("back")) { openCardPopover(node, c, acts, onAct); return; }
-  const img = node.querySelector("img");
-  showPreview(img ? img.getAttribute("src") : "", c, true, placeOf(node));
-  PREVIEW.classList.remove("scrub");
-  PREVIEW.classList.add("sheet");
-  PREVIEW.querySelector("img").classList.toggle("hidden", !img);
+  if (open) return;
 
-  const body = PREVIEW.querySelector(".sheetbody");
-  body.innerHTML = "";
-  const parts = powerParts(c);
-  if (parts) {
-    const line = el("div", "pow");
-    line.append(el("b", "", `POWER ${parts.now}`));
-    const bits = [`${parts.printed} printed`];
-    if (parts.gear) bits.push(`${parts.gear >= 0 ? "+" : ""}${parts.gear} Gear`);
-    if (parts.other) bits.push(`${parts.other >= 0 ? "+" : ""}${parts.other} this turn`);
-    line.append(el("span", "", bits.join(" \u00b7 ")));
-    body.append(line);
+  // ChoomBattler-style card detail: dim the board, show the full card face,
+  // readable rules text, and the legal action(s) without navigating away.
+  const back = el("div", "cardmenuback carddetail-backdrop");
+  const sheet = el("section", "carddetail");
+  const head = el("div", "carddetail-head");
+  const title = el("div", "carddetail-title");
+  title.append(el("strong", "", c.name || "Card"));
+  if (c.subtitle) title.append(el("span", "", c.subtitle));
+  const close = el("button", "carddetail-close", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close card details");
+  close.onclick = (e) => { e.stopPropagation(); closeCardMenu(); };
+  head.append(title, close);
+  sheet.append(head);
+
+  const content = el("div", "carddetail-content");
+  const art = el("div", "carddetail-art");
+  const def = CARDS[c.id] || {};
+  if (def.image) {
+    const img = el("img");
+    img.src = `images/${c.id}.jpg`;
+    img.alt = c.name || "Card";
+    img.onerror = () => { img.remove(); art.append(el("div", "carddetail-noart", c.name || "Card")); };
+    art.append(img);
+  } else {
+    art.append(el("div", "carddetail-noart", c.name || "Card"));
   }
-  if (c.gear && c.gear.length) {
-    const list = el("div", "gearlist");
-    list.append(el("div", "lbl", c.gear.length === 1 ? "EQUIPPED" : `EQUIPPED \u00d7${c.gear.length}`));
-    c.gear.forEach(g => {
-      const row = el("div", "g" + (g.spent ? " spent" : ""));
-      row.append(el("b", "", g.name),
-                 el("i", "", typeof g.power === "number" && g.power ? `${g.power >= 0 ? "+" : ""}${g.power} power` : ""));
-      if (g.text) row.append(el("div", "t", g.text.replace(/\n/g, " ")));
-      list.append(row);
-    });
-    body.append(list);
+  const info = el("div", "carddetail-info");
+  const stats = el("div", "carddetail-stats");
+  [["TYPE", c.type || def.type], ["COST", c.cost ?? def.cost ?? "—"],
+   ["POWER", c.power_now ?? c.power ?? def.power ?? "—"]].forEach(([k,v]) => {
+     if (v != null) stats.append(el("span", "", `${k}  ${v}`));
+   });
+  info.append(stats);
+  const rules = el("div", "carddetail-rules");
+  if (c.text || def.text) rules.textContent = c.text || def.text;
+  else rules.textContent = "No additional card text.";
+  info.append(rules);
+  if (c.keywords && c.keywords.length) {
+    const tags = el("div", "carddetail-tags");
+    c.keywords.forEach(k => tags.append(el("span", "", k)));
+    info.append(tags);
   }
+  content.append(art, info);
+  sheet.append(content);
+
+  const actions = el("div", "carddetail-actions");
   if (acts && acts.length) {
-    const row = el("div", "opts");
-    acts.forEach(o => {
-      const b = el("button", "", verbFor(o));
+    acts.forEach((o, i) => {
+      const b = el("button", i === 0 ? "carddetail-play primary" : "carddetail-play", verbFor(o));
+      b.type = "button";
       b.onclick = (e) => { e.stopPropagation(); closeCardMenu(); onAct(o.index); };
-      row.append(b);
+      actions.append(b);
     });
-    body.append(row);
+  } else {
+    actions.append(el("div", "carddetail-unavailable", "No actions available for this card right now."));
   }
-  body.classList.toggle("hidden", !body.childNodes.length);
+  sheet.append(actions);
+  sheet.addEventListener("click", e => e.stopPropagation());
+  back.addEventListener("click", e => { if (e.target === back) closeCardMenu(); });
+  back.append(sheet);
+  document.body.append(back);
+  CARDMENU = back;
   SHEET_INST = c.inst;
 }
 // Anything else on the page closes it. The card's own click stops propagating, so opening one does
