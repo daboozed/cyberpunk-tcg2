@@ -326,7 +326,8 @@ class Step:
 
 def hill_climb(reg: Registry, deck: Decklist, field_decks: list[Decklist], steps: int = 20, seed: int = 0,
                agent: str = "heuristic", workers: int | None = None, seeds_per_batch: int = 20,
-               max_batches: int = 3, sprt: SPRT | None = None, log=None, progress=None) -> tuple[Decklist, list[Step]]:
+               max_batches: int = 3, sprt: SPRT | None = None, log=None, progress=None,
+               legend_swap_rate: float = 0.1) -> tuple[Decklist, list[Step]]:
     """Improve ``deck`` by single-card swaps. Each proposal is played against the same opponents
     on the same seeds as the champion; the paired SPRT runs on the discordant games (where exactly
     one of the two won). A step accepts only on 'high'."""
@@ -338,7 +339,7 @@ def hill_climb(reg: Registry, deck: Decklist, field_decks: list[Decklist], steps
     for step in range(1, steps + 1):
         base_seeds = [seed * 1000 + k for k in range(seeds_per_batch * max_batches)]
         bias = ev.iwd(champ, base_seeds)
-        cand, desc = mutate(reg, champ, rng, remove_bias=bias or None)
+        cand, desc = mutate(reg, champ, rng, legend_swap_rate=legend_swap_rate, remove_bias=bias or None)
         if desc == "no-op":
             continue
         wins = disc = games = 0
