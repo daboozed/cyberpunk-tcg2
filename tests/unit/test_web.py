@@ -277,6 +277,33 @@ def test_lab_jobs(base):
     shutil.rmtree(web.ROOT / "out" / "lab" / bad_dir(bad["id"]), ignore_errors=True)
 
 
+def test_improve_job_saves_a_separate_deck_with_fixed_legends_and_sideboard(base):
+    from pathlib import Path
+
+    source_path = "data/decks/kawa_yyr.json"
+    source = json.loads((web.ROOT / source_path).read_text(encoding="utf-8"))
+    job = post(base, "/api/jobs", {
+        "kind": "improve", "deck": source_path,
+        "opponents": ["data/decks/bbg_showdown.json"],
+        "steps": 1, "seeds": 2, "batches": 1, "agent": "random", "seed": 17, "jobs": 1,
+    })
+    for _ in range(300):
+        result = get(base, f"/api/jobs/{job['id']}")
+        if result["status"] != "running":
+            break
+        time.sleep(0.1)
+    assert result["status"] == "done", result
+    assert len(result["decks"]) == 1
+    saved_path = result["decks"][0]
+    saved = json.loads((web.ROOT / saved_path).read_text(encoding="utf-8"))
+    assert saved["legends"] == source["legends"]
+    assert saved["sideboard"] == source["sideboard"]
+    assert 40 <= sum(saved["main"].values()) <= 50
+    assert saved["name"].endswith("AI Improved")
+    Path(web.ROOT / saved_path).unlink()
+    (web.ROOT / saved_path).parent.rmdir()
+
+
 def bad_dir(job_id: str) -> str:
     return f"tourney-{job_id}"
 
