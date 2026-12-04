@@ -1887,3 +1887,226 @@ body.mat { position: fixed; inset: 0; width: 100%; }
   .match-sidebar { flex: 0 0 auto; max-height: 38dvh; }
   .match-sidebar > .logwrap { min-height: 70px; }
 }
+
+
+/* ---------------------------------------------------------------------------
+   Match board layout pass 4 — compact ChoomBattler proportions.
+   Keep the existing board DOM and game controls; only the geometry changes.
+--------------------------------------------------------------------------- */
+@media (min-width: 901px) {
+  .board {
+    --side-l: clamp(340px, 22vw, 410px);
+    --side-r: 0px;
+    --strip: clamp(58px, 4.2vw, 68px);
+    --centre: calc(100vw - var(--side-l) - 112px);
+    --card-h: min(
+      calc((100dvh - var(--head) - 220px) / 3.55),
+      calc((100vw - var(--side-l) - 180px) / 5.8),
+      126px
+    );
+    --card-w: calc(var(--card-h) / 1.41);
+    --die: clamp(28px, 2.3vw, 38px);
+    grid-template-columns: var(--side-l) minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    height: calc(100dvh - var(--head));
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .match-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0b0e13, #080a0e);
+    border: 1px solid #29363d;
+  }
+  .match-sidebar > .controls { flex: 0 0 auto; }
+  .match-sidebar > .phase { flex: 0 0 auto; }
+  .match-sidebar > .prompt {
+    flex: 0 1 auto;
+    min-height: 86px;
+    max-height: 22%;
+    overflow-y: auto;
+  }
+  .match-sidebar > .p-cardinfo {
+    flex: 0 1 auto;
+    max-height: 19%;
+    overflow-y: auto;
+  }
+  .match-sidebar > .logwrap {
+    flex: 1 1 0;
+    min-height: 120px;
+    overflow-y: auto;
+  }
+  .match-sidebar .controls {
+    padding: 7px;
+    border-color: rgba(71, 105, 117, .5);
+    background: #0c1218;
+  }
+  .match-sidebar .controls button { min-height: 34px; }
+  .match-sidebar .phase {
+    padding: 7px 9px;
+    border-left: 2px solid var(--cyan);
+    background: #10171d;
+  }
+  .match-sidebar .phase .title {
+    font-size: 14px;
+    padding: 5px 8px 5px 22px;
+  }
+  .match-sidebar .phase .sub { font-size: 10px; letter-spacing: .07em; }
+  .match-sidebar .phase .endturn {
+    width: 100%;
+    min-height: 36px;
+    margin-top: 6px;
+    background: #d4c900;
+    color: #090a08;
+    border-color: #f0e900;
+    font-size: 12px;
+  }
+  .match-sidebar .prompt,
+  .match-sidebar .p-cardinfo,
+  .match-sidebar .logwrap { border-radius: 3px; }
+  .match-sidebar .logwrap { background: rgba(0,0,0,.22); }
+  .match-sidebar .loghead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 5px 0;
+    background: #0d1115;
+  }
+
+  .match-table {
+    --die: clamp(28px, 2.3vw, 38px);
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) var(--strip);
+    grid-template-rows:
+      minmax(76px, .62fr)
+      minmax(40px, .34fr)
+      minmax(0, 1.12fr)
+      minmax(46px, .38fr)
+      minmax(0, 1.12fr)
+      minmax(40px, .34fr)
+      minmax(76px, .62fr);
+    grid-template-areas:
+      "ofix ohand ohand"
+      "oleg oleg ostk"
+      "ofield ofield ostk"
+      "ogig mgig ostk"
+      "mfield mfield mstk"
+      "mleg mleg mstk"
+      "mfix mhand mhand";
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 5px;
+  }
+
+  .match-table .p-opp-hand,
+  .match-table .p-my-hand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    padding: 2px 8px;
+  }
+  .match-table .p-opp-hand { align-items: flex-start; }
+  .match-table .p-my-hand { align-items: flex-end; }
+  .match-table .p-opp-fixer,
+  .match-table .p-my-fixer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 3px 1px;
+  }
+  .match-table .p-opp-fixer .dice,
+  .match-table .p-my-fixer .dice {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .match-table .p-opp-field,
+  .match-table .p-my-field {
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 5px 9px;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .match-table .p-opp-legends,
+  .match-table .p-my-legends {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .match-table .legendrow .legends,
+  .match-table .legendrow .eddies {
+    min-width: 0;
+    overflow: hidden;
+    align-items: center;
+  }
+  .match-table .legendrow .legends { flex: 0 0 auto; }
+  .match-table .legendrow .eddies { flex: 1 1 auto; }
+  .match-table .stacks {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 4px;
+    min-height: 0;
+  }
+  .match-table .stackbox { min-height: 0; }
+}
+
+@media (min-width: 701px) and (max-width: 1200px) {
+  .board { --side-l: clamp(300px, 30vw, 360px); }
+  .match-table { grid-template-columns: 38px minmax(0, 1fr) 54px; }
+}
+
+@media (min-width: 701px) and (max-height: 760px) {
+  .board {
+    --card-h: min(
+      calc((100dvh - var(--head) - 190px) / 3.55),
+      calc((100vw - var(--side-l) - 180px) / 5.8),
+      112px
+    );
+    --card-w: calc(var(--card-h) / 1.41);
+  }
+  .match-table {
+    grid-template-rows:
+      minmax(60px, .54fr)
+      minmax(34px, .3fr)
+      minmax(0, 1.12fr)
+      minmax(38px, .34fr)
+      minmax(0, 1.12fr)
+      minmax(34px, .3fr)
+      minmax(60px, .54fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .board { grid-template-columns: clamp(240px, 32vw, 320px) minmax(0, 1fr); }
+  .match-table { grid-template-columns: 36px minmax(0, 1fr) 48px; }
+}
+@media (max-width: 700px) {
+  .board {
+    display: flex;
+    flex-direction: column-reverse;
+    height: calc(100dvh - var(--head));
+    overflow: auto;
+  }
+  .match-table {
+    flex: 1 0 60vh;
+    min-height: 560px;
+    grid-template-columns: 32px minmax(0, 1fr) 42px;
+    grid-template-rows: 68px 44px minmax(150px,1fr) 42px minmax(150px,1fr) 44px 88px;
+  }
+  .match-sidebar { flex: 0 0 auto; max-height: 40dvh; }
+}
