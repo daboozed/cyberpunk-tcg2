@@ -208,6 +208,23 @@
         </div>
       </div>
       <div class="setup">
+        <h2>Improve a deck</h2>
+        <p class="hint">Start with one of your saved lists. The AI proposes one-card swaps, plays the original and challenger against the same opponents on paired seeds, and keeps a swap only when the measured result supports it. Your three Legends stay fixed; the original deck is never overwritten. The improved copy is saved as a new deck and becomes available in PLAY and LAB.</p>
+        <div class="row">
+          <label>Starting deck <select id="iDeck"></select></label>
+          <label>AI pilot <select id="iAgent"><option value="expert-lite:16" selected>expert-lite:16</option><option value="expert:48">expert:48</option><option value="plan:48">plan:48</option><option value="heuristic">heuristic</option></select></label>
+          <label>Swap attempts <input id="iSteps" type="number" value="8" min="1" max="100" style="width:58px"></label>
+          <label>Seed <input id="iSeed" type="number" value="0" style="width:58px"></label>
+        </div>
+        <p class="hint">Opponent field — select the decks the AI should test against.</p>
+        <div id="iOpponents" class="checklist"></div>
+        <div class="row">
+          <label>Seeds/batch <input id="iSeeds" type="number" value="10" min="2" max="100" style="width:58px"></label>
+          <label>Batches/swap <input id="iBatches" type="number" value="2" min="1" max="5" style="width:58px"></label>
+          <button id="iRun" class="primary">IMPROVE DECK</button>
+        </div>
+      </div>
+      <div class="setup">
         <h2>Run a league</h2>
         <p class="hint">Tick which builders take part: the Explorer invents deck shapes, and each archetype below is a kind of deck learned from the decks that have played here, shown with how often it has won. Builders improve their decks against each other, then play a round robin; each generation replaces the worst deck, and every finished generation teaches the archetypes, the knowledge store (learned card values) and the hall of fame.</p>
         <div id="lArchetypes" class="checklist"></div>
