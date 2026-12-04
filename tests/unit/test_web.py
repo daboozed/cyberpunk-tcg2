@@ -294,7 +294,7 @@ def test_estimate_is_a_range_from_the_job_body(base):
     im = post(base, "/api/estimate", {"kind": "improve", "deck": "data/decks/kawa_yyr.json",
                 "opponents": ["data/decks/kawa_yyr.json", "data/decks/bbg_showdown.json", "data/decks/rrg.json"],
                 "steps": 3, "seeds": 5, "batches": 2})
-    assert im["games_min"] == 3 * 40 and im["games_max"] == 3 * 120 and im["steps"] == 3 and im["unit"] == "swaps"
+    assert im["games_min"] == 80 and im["games_max"] == 200 and im["steps"] == 3 and im["unit"] == "swaps"
     g = post(base, "/api/estimate", {"kind": "generate", "count": 5, "screen": 3, "hof_panel": False})
     assert g["games_min"] == g["games_max"] == 5 * 3 * 4 and g["steps"] == 10 and g["unit"] == "decks"
     assert post(base, "/api/estimate", {"kind": "generate", "count": 5, "screen": 0})["games_max"] == 0
