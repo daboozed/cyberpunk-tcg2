@@ -472,8 +472,13 @@ function renderBoard(root, v, { interactive, onAct, watching, onSkip, fresh } = 
       prompt.append(el("div", "desc", hintFor(pend)), el("div", "waiting", "Next: " + v.next_action));
     }
   }
-  right.append(prompt, cardPanel(v, byInst, pend, myTurn, onAct));
-  root.append(left, center, right);
+  const info = cardPanel(v, byInst, pend, myTurn, onAct);
+  const sidebar = el("aside", "match-sidebar");
+  // Match controls and information live in the fixed left rail, like the reference table.
+  sidebar.append(controls, phase, prompt, info, logp);
+  const table = el("section", "match-table");
+  table.append(left, center);
+  root.append(sidebar, table);
   if (fresh && fresh.size) {
     root.querySelectorAll(".card[data-inst]").forEach(n => {
       if (fresh.has(+n.dataset.inst)) n.classList.add("fresh");
