@@ -217,6 +217,25 @@ def _check_save(base, tmp_path, built):
     assert ex.value.code == 400
 
 
+def test_user_supplied_decks_are_listed_and_valid(base):
+    expected = {
+        "Kawa YYR": "data/decks/kawa_yyr.json",
+        "BBG Showdown!": "data/decks/bbg_showdown.json",
+        "RRG": "data/decks/rrg.json",
+        "GGR": "data/decks/ggr.json",
+        "YYB": "data/decks/yyb.json",
+    }
+    listed = {d["name"]: d for d in get(base, "/api/decks")}
+    for name, path in expected.items():
+        assert path in {d["path"] for d in listed.values()}
+        deck = next(d for d in listed.values() if d["path"] == path)
+        assert deck["name"] == name and deck["ok"], deck
+        raw = json.loads((web.ROOT / path).read_text(encoding="utf-8"))
+        assert len(raw["legends"]) == 3
+        assert 40 <= deck["size"] <= 50
+        assert sum(raw["sideboard"].values()) == 7
+
+
 def test_lab_jobs(base):
     # A tiny tournament between two sample decks with random bots finishes in seconds.
     decks = [d["path"] for d in get(base, "/api/decks") if d["name"].startswith("Sample")][:2]
@@ -272,6 +291,10 @@ def test_estimate_is_a_range_from_the_job_body(base):
     lg = post(base, "/api/estimate", {"kind": "league", "builders": 4, "generations": 2, "steps": 3, "games": 60, "hof": False})
     assert 0 < lg["games_min"] <= lg["games_max"] and lg["steps"] == 2 * (4 * 3 + 6) and lg["unit"] == "steps"
     assert post(base, "/api/estimate", {"kind": "league", "builders": 4, "generations": 2, "steps": 3, "games": 60})["games_max"] >= lg["games_max"]
+    im = post(base, "/api/estimate", {"kind": "improve", "deck": "data/decks/kawa_yyr.json",
+                "opponents": ["data/decks/kawa_yyr.json", "data/decks/bbg_showdown.json", "data/decks/rrg.json"],
+                "steps": 3, "seeds": 5, "batches": 2})
+    assert im["games_min"] == 3 * 40 and im["games_max"] == 3 * 120 and im["steps"] == 3 and im["unit"] == "swaps"
     g = post(base, "/api/estimate", {"kind": "generate", "count": 5, "screen": 3, "hof_panel": False})
     assert g["games_min"] == g["games_max"] == 5 * 3 * 4 and g["steps"] == 10 and g["unit"] == "decks"
     assert post(base, "/api/estimate", {"kind": "generate", "count": 5, "screen": 0})["games_max"] == 0
