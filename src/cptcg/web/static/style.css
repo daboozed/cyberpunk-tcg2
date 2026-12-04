@@ -1322,3 +1322,185 @@ body.mat { position: fixed; inset: 0; width: 100%; }
   .match-sidebar { flex: 0 0 auto; max-height: 38dvh; }
   .match-sidebar > .logwrap { min-height: 70px; }
 }
+
+
+/* Geometry correction pass: size cards from the actual playmat width, not the full
+   viewport. Keep the board's three physical rails: fixer dice, card table, deck/trash. */
+.board {
+  --side-l: clamp(280px, 25vw, 410px);
+  --side-r: 0px;
+  --strip: clamp(52px, 5vw, 76px);
+  --centre: calc(100vw - var(--side-l) - 112px);
+  --fieldrow: 1.25fr;
+  --card-h: min(
+    calc((100vh - var(--head) - 210px) / 3.55),
+    calc((var(--centre) - var(--strip) - 34px) / 4 * 1.41),
+    260px
+  );
+  --card-w: calc(var(--card-h) / 1.41);
+  --die: clamp(30px, 3.2vw, 48px);
+  grid-template-columns: var(--side-l) minmax(0, 1fr);
+}
+.match-table {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) var(--strip);
+  grid-template-rows:
+    minmax(70px, .72fr)
+    minmax(56px, .48fr)
+    minmax(0, 1.2fr)
+    minmax(58px, .42fr)
+    minmax(0, 1.2fr)
+    minmax(56px, .48fr)
+    minmax(76px, .72fr);
+  grid-template-areas:
+    "ofix ohand ohand"
+    "oleg oleg ostk"
+    "ofield ofield ostk"
+    "ogig mgig ostk"
+    "mfield mfield mstk"
+    "mleg mleg mstk"
+    "mfix mhand mhand";
+  gap: 4px;
+  padding: 4px;
+  background:
+    linear-gradient(180deg, #071014 0 49.7%, #0b1015 49.7% 50.3%, #17090d 50.3% 100%);
+  border-color: #25414a;
+}
+.match-table > .left,
+.match-table > .center { display: contents; }
+.match-table .nameplate { display: none; }
+.match-table .p-opp-hand { grid-area: ohand; }
+.match-table .p-opp-fixer { grid-area: ofix; }
+.match-table .p-opp-gig { grid-area: ogig; }
+.match-table .p-opp-legends { grid-area: oleg; }
+.match-table .p-opp-field { grid-area: ofield; }
+.match-table .stacks.opp { grid-area: ostk; }
+.match-table .p-my-field { grid-area: mfield; }
+.match-table .stacks.mine { grid-area: mstk; }
+.match-table .p-my-legends { grid-area: mleg; }
+.match-table .p-my-hand { grid-area: mhand; }
+.match-table .p-my-fixer { grid-area: mfix; }
+.match-table .p-my-gig { grid-area: mgig; }
+.match-table .p-opp-hand,
+.match-table .p-my-hand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+  min-width: 0;
+  padding: 3px 8px;
+  background: transparent;
+  border-color: rgba(44, 91, 104, .48);
+}
+.match-table .p-opp-hand { align-items: flex-start; }
+.match-table .p-opp-fixer,
+.match-table .p-my-fixer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  background: rgba(4, 10, 13, .82);
+  border-color: #25414a;
+}
+.match-table .p-opp-fixer .dice,
+.match-table .p-my-fixer .dice {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.match-table .p-opp-gig,
+.match-table .p-my-gig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 2px 6px;
+  background: rgba(8, 15, 19, .92);
+  border-top: 2px solid var(--cyan);
+  border-bottom: 1px solid rgba(45, 226, 230, .28);
+}
+.match-table .p-my-gig {
+  border-top-color: var(--red);
+  border-bottom-color: rgba(255, 92, 108, .28);
+}
+.match-table .gigs {
+  width: 100%;
+  min-height: 0;
+  padding: 2px 4px 12px;
+  flex-direction: row;
+  gap: 8px;
+}
+.match-table .gigs .list {
+  flex-direction: row;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.match-table .p-opp-field,
+.match-table .p-my-field {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 10px;
+  overflow-x: auto;
+  overflow-y: visible;
+  background: rgba(5, 12, 16, .72);
+  border: 1px solid rgba(45, 226, 230, .35);
+  border-radius: 2px;
+}
+.match-table .p-my-field {
+  background: rgba(45, 8, 14, .48);
+  border-color: rgba(255, 70, 94, .48);
+}
+.match-table .p-opp-legends,
+.match-table .p-my-legends {
+  min-height: 0;
+  overflow: hidden;
+}
+.match-table .legendrow .legends {
+  flex: 0 0 auto;
+  min-width: min-content;
+  align-items: center;
+  background: rgba(5, 11, 15, .78);
+  border-radius: 2px;
+}
+.match-table .legendrow .eddies {
+  min-width: 0;
+  background: rgba(5, 11, 15, .78);
+  border-radius: 2px;
+}
+.match-table .stacks {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  min-height: 0;
+}
+.match-table .stackbox {
+  min-height: 0;
+  background: rgba(5, 10, 14, .92);
+  border-color: #25414a;
+  border-radius: 2px;
+}
+.match-table .card {
+  flex: 0 0 auto;
+}
+.match-table .hand .card {
+  margin-top: 0;
+}
+.match-table .p-my-hand .card {
+  transform-origin: center bottom;
+}
+.match-table .p-opp-hand .card {
+  transform-origin: center top;
+}
+@media (max-width: 900px) {
+  .board { --side-l: clamp(230px, 32vw, 300px); --centre: calc(100vw - var(--side-l) - 90px); }
+  .match-table { grid-template-columns: 42px minmax(0,1fr) 50px; }
+}
+@media (max-width: 700px) {
+  .board { --centre: calc(100vw - 24px); }
+  .match-table {
+    grid-template-columns: 34px minmax(0,1fr) 42px;
+    grid-template-rows: 72px 48px minmax(150px,1fr) 44px minmax(150px,1fr) 48px 92px;
+    min-height: 560px;
+  }
+}
