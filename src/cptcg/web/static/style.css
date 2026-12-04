@@ -678,9 +678,11 @@ body.mat { position: fixed; inset: 0; width: 100%; }
    carrying three pieces of Gear is exactly the one worth opening. */
 /* `.preview.touch` in the phone block sets a height, and comes later; this needs the same weight
    plus one to keep the sheet sized by what is in it. */
-.preview.sheet, .preview.touch.sheet { pointer-events: auto; height: auto; max-height: 88vh;
+.preview.sheet, .preview.touch.sheet { pointer-events: none; height: auto; max-height: 88vh;
   overflow-y: auto; }
 .preview.sheet img { flex: 0 0 auto; height: auto; max-height: 62vh; }
+.preview.sheet .sheetbody { pointer-events: none; }
+.preview.sheet .sheetbody button { pointer-events: auto; }
 .preview .sheetbody { flex: 0 0 auto; padding: 8px 10px 10px; background: #070c14;
   border-top: 1px solid var(--line2); }
 .preview .sheetbody .pow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
