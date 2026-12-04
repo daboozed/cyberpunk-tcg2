@@ -113,6 +113,7 @@ def make_agent(name: str, seed: int = 0) -> Agent:
     import cptcg.agents.neural  # noqa: F401
     import cptcg.agents.search.ismcts  # noqa: F401
     import cptcg.agents.search.plan  # noqa: F401
+    import cptcg.agents.search.expert  # noqa: F401
     load_plugins()
     cheat = name.startswith(CHEAT_PREFIX)
     if cheat:
