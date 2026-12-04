@@ -186,9 +186,10 @@
     <div class="labcol">
       <details class="how" id="how-lab" open>
         <summary>What LAB does, and how to use it</summary>
-        <p><b>The lab is where AIs play each other in bulk so you can measure decks instead of guessing.</b> Three kinds of job run in the background on this machine; you can keep using the other tabs while they run, and the Jobs panel shows progress. Results are files under <code>out/lab/</code> and stay available after a restart.</p>
+        <p><b>The lab is where AIs play each other in bulk so you can measure decks instead of guessing.</b> Four kinds of job run in the background on this machine; you can keep using the other tabs while they run, and the Jobs panel shows progress. Results are files under <code>out/lab/</code> and stay available after a restart.</p>
         <ul>
           <li><b>Run a tournament</b> — tick the decks, set games per pair, START. Every pair plays that many games with the first player alternating, stopping early when one side is clearly ahead. The report ranks decks three ways (see the Guide: <i>Reading a report</i>).</li>
+          <li><b>Improve a deck</b> — choose one of your saved lists and an opponent field. The AI tests one-card swaps on paired seeds, keeps statistically supported improvements, preserves the starting Legends and saves a separate improved copy.</li>
           <li><b>Run a league</b> — the AI invents decks. Each builder either explores (invents a deck shape) or builds toward an archetype learned from earlier runs; every generation they improve their deck by trial swaps against each other, play a round robin, and the worst is replaced by a fresh build. Learned card values, past champions and the archetypes themselves carry over to the next league.</li>
           <li><b>Generate decks</b> — build many different legal decks at once (novelty rules keep them varied), optionally screen them against a panel and keep only the best. They appear in every deck list, so you can play them, edit them in BUILD or enter them in a tournament.</li>
         </ul>
