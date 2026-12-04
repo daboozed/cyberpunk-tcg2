@@ -546,6 +546,7 @@ def _run_tourney(job: Job) -> None:
 def _run_improve(job: Job) -> None:
     """Hill-climb one supplied deck against a chosen field, keeping its Legend triple fixed."""
     from cptcg.deck.builder import hill_climb
+    from cptcg.sim import budget as game_budget
     from cptcg.sim.stats import SPRT
 
     body = job.params
@@ -574,8 +575,10 @@ def _run_improve(job: Job) -> None:
     batches = max(1, min(5, int(body.get("batches", 2))))
     seed = int(body.get("seed", 0))
     agent = str(body.get("agent") or "expert-lite:16")
+    min_games, max_games = game_budget.climb_budget(len(field), steps, seeds, batches)
     job.set_progress(f"Starting {champion.name}: {steps} possible swaps against {len(field)} opponents using {agent}",
-                      phase="starting", step=0, steps=steps, unit="swaps")
+                      phase="starting", step=0, steps=steps, unit="swaps",
+                      remaining_min=min_games, remaining_max=max_games)
 
     def on_step(rec):
         mark = "accepted" if rec.accepted else "rejected"
@@ -583,7 +586,9 @@ def _run_improve(job: Job) -> None:
                   if rec.discordant else f"no differing outcomes in {rec.games} games")
         job.set_progress(f"swap {rec.step}/{steps}: {rec.proposal} — {mark} ({detail})",
                           phase=f"evaluating swap {rec.step} of {steps}", step=rec.step,
-                          steps=steps, unit="swaps")
+                          steps=steps, unit="swaps",
+                          remaining_min=max(0, min_games - job.games),
+                          remaining_max=max(0, max_games - job.games))
 
     best, history = hill_climb(reg(), champion, field, steps=steps, seed=seed, agent=agent,
                                workers=body.get("jobs") or DEFAULT_WORKERS, seeds_per_batch=seeds,
@@ -599,7 +604,8 @@ def _run_improve(job: Job) -> None:
     best.save(path)
     job.decks.append(rel(path))
     job.set_progress(f"Finished: accepted {accepted} of {len(history)} tested swaps. Saved {rel(path)}",
-                     phase="finished", step=len(history), steps=steps, unit="swaps")
+                     phase="finished", step=len(history), steps=steps, unit="swaps",
+                     remaining_min=0, remaining_max=0)
 
 
 def hof_extra(body: dict, n: int = 2) -> int:
