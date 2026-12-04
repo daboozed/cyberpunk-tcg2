@@ -1,0 +1,33 @@
+{
+  "name": "RRG",
+  "legends": [
+    "padre-man-of-the-cross",
+    "v-streetkid",
+    "adam-smasher-ender-of-legends"
+  ],
+  "main": {
+    "peace-offering": 3,
+    "synapse-burnout": 3,
+    "maelstrom-zealots": 1,
+    "meredith-stout-stone-cold-corpo": 3,
+    "detonate": 1,
+    "johnny-silverhand-never-stop-fighting": 1,
+    "yorinobu-arasaka-steel-dragon": 3,
+    "carnage-at-the-colosseum": 3,
+    "mantis-blades": 3,
+    "animals-wrecker": 2,
+    "pepe-najarro-working-doubles": 3,
+    "memory-relapse": 3,
+    "bonnie-and-clyde": 3,
+    "industrial-assembly": 3,
+    "satori-sword-of-saburo": 3,
+    "6th-street-recruits": 2
+  },
+  "sideboard": {
+    "riot-shield": 2,
+    "valentino-street-racer": 2,
+    "nadia-fighting-through-grief": 2,
+    "maelstrom-zealots": 1
+  },
+  "note": "User-supplied RRG list. Sideboard is recorded for reference; current game simulations use the main deck only."
+}
