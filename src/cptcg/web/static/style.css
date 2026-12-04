@@ -1504,3 +1504,116 @@ body.mat { position: fixed; inset: 0; width: 100%; }
     min-height: 560px;
   }
 }
+
+
+/* ChoomBattler-style card detail modal: full card art, readable rules, and a clear Play action. */
+.carddetail-backdrop {
+  z-index: 120;
+  padding: 18px;
+  background: rgba(0, 0, 0, .76);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.carddetail {
+  position: relative;
+  width: min(410px, 94vw);
+  max-height: min(90vh, 820px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  color: #f4f6f7;
+  background: linear-gradient(155deg, #171321, #080b10 62%);
+  border: 1px solid rgba(55, 238, 130, .45);
+  border-radius: 12px;
+  box-shadow: 0 24px 80px #000e, 0 0 26px rgba(44, 226, 128, .10);
+}
+.carddetail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+}
+.carddetail-title { display: flex; flex-direction: column; gap: 2px; text-transform: uppercase; }
+.carddetail-title strong { color: #fff; font-size: 14px; letter-spacing: .07em; }
+.carddetail-title span { color: var(--green, #39ef88); font-size: 11px; letter-spacing: .09em; }
+.carddetail-close {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #fff;
+  background: #080b10;
+  border: 1px solid #48515a;
+  border-radius: 5px;
+  font-size: 23px;
+  line-height: 1;
+}
+.carddetail-content {
+  display: grid;
+  grid-template-columns: minmax(130px, .88fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.carddetail-art {
+  min-width: 0;
+  aspect-ratio: 0.70;
+  overflow: hidden;
+  background: #05070a;
+  border: 1px solid rgba(55, 238, 130, .6);
+  border-radius: 5px;
+  box-shadow: 0 6px 22px #000a;
+}
+.carddetail-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.carddetail-noart { display: grid; place-items: center; height: 100%; padding: 12px; color: #fff; text-align: center; }
+.carddetail-info { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.carddetail-stats { display: flex; flex-wrap: wrap; gap: 5px; }
+.carddetail-stats span, .carddetail-tags span {
+  padding: 4px 6px;
+  color: #dbe5e8;
+  background: #111a20;
+  border: 1px solid #31434a;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.carddetail-rules {
+  padding: 10px;
+  color: #f2f4f5;
+  background: rgba(0,0,0,.5);
+  border: 1px solid #354047;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.carddetail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.carddetail-actions { display: flex; flex-direction: column; gap: 6px; }
+.carddetail-play {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  color: #fff;
+  background: #151b20;
+  border: 1px solid #3b555a;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.carddetail-play.primary {
+  color: #080b08;
+  background: #d5cf00;
+  border-color: #f0e900;
+}
+.carddetail-play:disabled { opacity: .45; cursor: default; }
+.carddetail-unavailable { padding: 9px; color: #b8c2c8; background: #080c10; font-size: 11px; text-align: center; }
+@media (max-width: 520px) {
+  .carddetail { width: min(370px, 94vw); padding: 9px; }
+  .carddetail-content { grid-template-columns: minmax(112px, .78fr) minmax(0, 1fr); gap: 8px; }
+  .carddetail-rules { padding: 7px; font-size: 11px; }
+}
