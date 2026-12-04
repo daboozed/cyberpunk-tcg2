@@ -114,7 +114,7 @@ a cost curve, live legality, text export, save to `data/decks/`, and one-click A
 Explorer that invents a deck shape, or a build toward any archetype learned from play (using
 learned card values when `out/knowledge.json` exists).
 
-Agents: `random`, `heuristic` (greedy one-ply lookahead). The heuristic beats random 93.9%
+Agents: `random`, `heuristic` (greedy one-ply lookahead), `plan` (whole-turn candidate planning), and `expert` (a separate Expert-style preset combining complete-turn candidate planning with re-scoring across sampled hidden-information worlds). Use `expert:48` for the default Expert preset or `expert-lite:16` for faster interactive play. The heuristic beats random 93.9%
 [90.9-95.9] of the time over 360 balanced games (`tools/arena.py`; older figures around 98% held
 the deck assignment fixed and are high by about a point and a half — see docs/learning.md). Speed is roughly 4 ms/game for random bots and ~175 ms/game (5–6 games/s) for
 heuristic-vs-heuristic on one core; `-j` spreads games across cores and results are identical
